@@ -2,18 +2,23 @@
 <html ng-app="myApp">
 <link href="css/bootstrap.min.css" rel="stylesheet">
 <link href="css/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  <!-- ← ADD THIS -->
+
 <script src="js/angular.min.js"></script>
 <script src="js/angular-route.min.js"></script>
 <script src="app.js"></script>
-<!-- <script src="controllers/ProductController.js"></script> -->
+<script src="directives/navbar1.js"></script> 
+<script src="directives/footer.js"></script>
 
-<body>
+
+<body >
     <div>
-        <!-- <p>header</p> replace with header directive -->
+        <header>
+            <app-navbar> </app-navbar>
+        </header>
         <div ng-view></div>
-        <!-- <p>footer</p> replace with footer directive -->
+        <app-footer></app-footer> 
     </div>
-
 </body>
 
 <script src="js/bootstrap.bundle.min.js"></script>
