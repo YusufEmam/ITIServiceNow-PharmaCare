@@ -9,3 +9,14 @@ var app = angular.module("myApp", ["ngRoute"]);
 //         redirectTo:'/product/101'
 //     })
 // })
+
+app.config(function ($routeProvider) {
+	$routeProvider
+		.when("/auth", {
+			templateUrl: "views/auth.html",
+			controller: "authController",
+		})
+		.otherwise({
+			redirectTo: "/",
+		});
+});
