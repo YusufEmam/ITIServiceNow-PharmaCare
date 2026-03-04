@@ -1,22 +1,17 @@
 var app = angular.module("myApp", ["ngRoute"]);
-
-// app.config(function($routeProvider){
-//     $routeProvider
-//     .when('/product/:id',{
-//         templateUrl:'views/product.html',
-//         controller:'ProductController'
-//     }).otherwise({
-//         redirectTo:'/product/101'
-//     })
-// })
-
-app.config(function ($routeProvider) {
-	$routeProvider
-		.when("/auth", {
+app.config(function($routeProvider) {
+    $routeProvider
+    .when('/', {
+        templateUrl: 'views/home.html',
+        controller: 'HomeController'
+    })
+    .when("/auth", {
 			templateUrl: "views/auth.html",
 			controller: "authController",
 		})
-		.otherwise({
-			redirectTo: "/",
-		});
+    .when('/about', {
+        templateUrl: 'views/about.html',
+        controller: 'AboutController'
+    })
+    .otherwise({ redirectTo: '/' });
 });
