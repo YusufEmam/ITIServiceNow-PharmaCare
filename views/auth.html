@@ -1,0 +1,131 @@
+<link rel="stylesheet" href="css/auth.css">
+
+<section class="container-fluid" ng-controller="authController">
+    <div class="row py-5 mb-5 border-bottom" style="background-color: #3BC1A8;">
+        <div class="col text-center py-5">
+            <h1 class="fw-semibold text-white mb-1">My Account</h1>
+            <p class="text-white fs-5 fst-italic">Log in to continue your journey with us or create an account to get
+                started.</p>
+        </div>
+    </div>
+
+    <div class="row px-5 pb-5 ms-5 pt-5" ng-if="view === 'login'">
+        <div class="col-lg-6 col-md-12 pe-5 mb-5 mb-lg-0 border-end">
+            <h4 class="fw-semibold mb-4 fs-1">Login</h4>
+            <form novalidate name="loginForm" ng-submit="handleLogin()">
+                <div class="mb-3">
+                    <input name="loginEmail" type="email" class="form-control form-control-lg rounded-2"
+                        placeholder="Email address" ng-model="loginData.email" ng-pattern="/.+@.+\..+/" required>
+                    <div ng-if="loginForm.loginEmail.$touched && loginForm.loginEmail.$invalid"
+                        class="text-danger ms-2 small fw-semibold">
+                        <div ng-if="loginForm.loginEmail.$error.required">Please enter your email!</div>
+                        <div ng-if="loginForm.loginEmail.$error.pattern">Please enter a valid email address!</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex flex-column">
+                        <div class="d-flex">
+                            <input name="loginPassword" type="{{showLoginPassword ? 'text' : 'password'}}"
+                                class="form-control form-control-lg rounded-2 rounded-end-0" placeholder="Password"
+                                ng-model="loginData.password" required>
+                            <button type="button" class="btn text-white rounded-start-0 px-3"
+                                style="background-color: #3BC1A8;" ng-click="showLoginPassword = !showLoginPassword">
+                                <i class="bi" ng-class="showLoginPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                            </button>
+                        </div>
+                        <div ng-if="loginForm.loginPassword.$touched && loginForm.loginPassword.$invalid"
+                            class="text-danger ms-2 small fw-semibold">Please enter your password!</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn text-white rounded-pill mt-3 px-4 py-2 fw-semibold"
+                    style="background-color: #3BC1A8;" ng-disabled="loginForm.$invalid">
+                    Log In
+                </button>
+            </form>
+        </div>
+
+        <div class="col-lg-6 col-md-12 ps-lg-5">
+            <h4 class="fw-semibold mb-3 fs-1">New Customer?</h4>
+            <p class="text-secondary mb-4">
+                Be part of our growing family of new customers! Join us today and unlock a
+                world of exclusive benefits, offers, and personalized experiences.
+            </p>
+            <button type="button" class="btn text-white rounded-pill px-4 py-2 fw-semibold"
+                style="background-color: #3BC1A8;" ng-click="setView('register')">
+                Register
+            </button>
+        </div>
+    </div>
+
+    <div class="row px-5 pb-5 ms-5 pt-5" ng-if="view === 'register'">
+        <div class="col-lg-6 col-md-12 pe-5 mb-5 mb-lg-0 border-end">
+            <h4 class="fw-semibold mb-4 fs-1">Register</h4>
+            <form novalidate name="regForm" ng-submit="handleRegister()">
+                <div class="mb-3">
+                    <input name="regName" type="text" class="form-control form-control-lg rounded-2" placeholder="Name"
+                        ng-model="regData.name" required>
+                    <div ng-if="regForm.regName.$touched && regForm.regName.$invalid"
+                        class="text-danger ms-2 small fw-semibold">Please enter your name!</div>
+                </div>
+
+                <div class="mb-3">
+                    <input name="regEmail" type="email" class="form-control form-control-lg rounded-2"
+                        placeholder="Email address" ng-model="regData.email" ng-pattern="/.+@.+\..+/" required>
+                    <div ng-if="regForm.regEmail.$touched && regForm.regEmail.$invalid"
+                        class="text-danger ms-2 small fw-semibold">
+                        <div ng-if="regForm.regEmail.$error.required">Please enter your email!</div>
+                        <div ng-if="regForm.regEmail.$error.pattern">Please enter a valid email address!</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <input name="regPassword" type="{{showRegisterPassword ? 'text' : 'password'}}"
+                        class="form-control form-control-lg rounded-2 rounded-end-0" placeholder="Password"
+                        ng-model="regData.password" ng-minlength="8" required>
+                    <div ng-if="regForm.regPassword.$touched && regForm.regPassword.$invalid"
+                        class="text-danger ms-2 small fw-semibold">
+                        <div ng-if="regForm.regPassword.$error.required">Please enter your password!</div>
+                        <div ng-if="regForm.regPassword.$error.minlength">Password must be at least 8 characters long!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <input name="regConfirmPassword" type="{{showRegisterPassword ? 'text' : 'password'}}"
+                        class="form-control form-control-lg rounded-2 rounded-end-0" placeholder="Confirm Password"
+                        ng-model="regData.confirmPassword" required>
+                    <div ng-if="regForm.regConfirmPassword.$touched && regForm.regConfirmPassword.$invalid"
+                        class="text-danger ms-2 small fw-semibold">Please enter your password!</div>
+                    <div ng-if="regData.password && regData.confirmPassword && regData.password !== regData.confirmPassword"
+                        class="text-danger ms-2 small fw-semibold">Passwords do not match!</div>
+                </div>
+
+                <div class="mb-3">
+                    <input id="showPassword" class="form-check-input" type="checkbox"
+                        ng-click="showRegisterPassword = !showRegisterPassword">
+                    <label class="form-check-label text-secondary" for="showPassword">Show Password</label>
+                </div>
+
+                <button type="submit" class="btn text-white rounded-pill mt-3 px-4 py-2 fw-semibold"
+                    style="background-color: #3BC1A8;"
+                    ng-disabled="regForm.$invalid || regData.password != regData.confirmPassword">
+                    Register
+                </button>
+            </form>
+        </div>
+
+        <div class="col-lg-6 col-md-12 ps-lg-5">
+            <h4 class="fw-semibold mb-3 fs-1">Already Have An Account?</h4>
+            <p class="text-secondary mb-4">
+                Welcome back. Sign in to access your personalized experience, saved
+                preferences, and more. We're thrilled to have you with us again!
+            </p>
+            <button type="button" class="btn text-white rounded-pill px-4 py-2 fw-semibold"
+                style="background-color: #3BC1A8;" ng-click="setView('login')">
+                Log In
+            </button>
+        </div>
+    </div>
+</section>
