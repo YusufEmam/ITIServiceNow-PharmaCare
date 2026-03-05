@@ -1,0 +1,39 @@
+<link rel="stylesheet" href="css/navbar.css">
+
+<nav class="pharma-navbar">
+    <div class="navbar-container">
+
+        <a href="#!/" class="navbar-logo">
+            <span class="logo-icon">
+                <i class="bi bi-capsule-pill"></i>
+            </span>
+            <span class="logo-text">PharmaHouse</span>
+        </a>
+
+        <ul class="navbar-links">
+            <li><a href="#!/"          ng-class="{ active: isActive('/') }">Home</a></li>
+            <li><a href="#!/about"     ng-class="{ active: isActive('/about') }">About us</a></li>
+            <li><a href="#!/products"  ng-class="{ active: isActive('/products') }">Products</a></li>
+            <li><a href="#!/locations" ng-class="{ active: isActive('/locations') }">Locations</a></li>
+            <li><a href="#!/contact" ng-class="{ active: isActive('/contact') }">Contact us</a></li>
+        </ul>
+
+        <a href="#!/auth" class="navbar-contact-btn">Login/Register</a>
+
+        <button class="navbar-hamburger" ng-click="toggleMenu()" aria-label="Toggle menu">
+            <span class="bar" ng-class="{ open: menuOpen }"></span>
+            <span class="bar" ng-class="{ open: menuOpen }"></span>
+            <span class="bar" ng-class="{ open: menuOpen }"></span>
+        </button>
+
+    </div>
+
+    <ul class="navbar-mobile-menu" ng-class="{ open: menuOpen }">
+        <li><a href="#!/"          ng-class="{ active: isActive('/') }"          ng-click="closeMenu()">Home</a></li>
+        <li><a href="#!/about"     ng-class="{ active: isActive('/about') }"     ng-click="closeMenu()">About us</a></li>
+        <li><a href="#!/products"  ng-class="{ active: isActive('/products') }"  ng-click="closeMenu()">Products</a></li>
+        <li><a href="#!/locations" ng-class="{ active: isActive('/locations') }" ng-click="closeMenu()">Locations</a></li>
+        <li><a href="#!/contact"   ng-click="closeMenu()">Contact us</a></li>
+        <li><a href="#!/auth" ng-class="{ active: isActive('/auth') }" ng-click="closeMenu()">Login/Register</a></li>
+    </ul>
+</nav>
