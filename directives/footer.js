@@ -1,5 +1,5 @@
-app.directive('appFooter', function () {
-    return {
-        templateUrl: 'directives/footer.html'
-    };
+app.directive("appFooter", function () {
+	return {
+		templateUrl: "views/footer.html",
+	};
 });
