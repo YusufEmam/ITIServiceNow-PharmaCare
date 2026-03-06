@@ -1,0 +1,12 @@
+.qs-card {
+	border-radius: 10px;
+	transition:
+		transform 0.15s,
+		box-shadow 0.15s;
+	border: none;
+}
+
+.qs-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 6px 20px rgba(0, 84, 97, 0.15) !important;
+}
