@@ -4,7 +4,14 @@
 <nav class="pharma-navbar" ng-controller="navbarController">
     <div class="navbar-container">
 
-        <a href="#!/" class="navbar-logo">
+        <a ng-if="activeUser.role != 'ADMIN' || !activeUser" href="#!/" class="navbar-logo">
+            <span class="logo-icon">
+                <i class="bi bi-capsule-pill"></i>
+            </span>
+            <span class="logo-text">PharmaHouse</span>
+        </a>
+
+        <a ng-if="activeUser.role == 'ADMIN'" href="#!/admin/" class="navbar-logo">
             <span class="logo-icon">
                 <i class="bi bi-capsule-pill"></i>
             </span>

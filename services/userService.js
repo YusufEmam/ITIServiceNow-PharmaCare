@@ -1,13 +1,15 @@
 app.service("userService", function ($rootScope) {
-	this.activeUser = JSON.parse(localStorage.getItem("activeUser"));
+	$rootScope.activeUser = JSON.parse(localStorage.getItem("activeUser"));
 
 	this.setUser = function (user) {
 		localStorage.setItem("activeUser", JSON.stringify(user));
 		$rootScope.activeUser = user;
+		this.activeUser = user;
 	};
 
 	this.logout = function () {
 		localStorage.removeItem("activeUser");
 		$rootScope.activeUser = null;
+		this.activeUser = null;
 	};
 });
