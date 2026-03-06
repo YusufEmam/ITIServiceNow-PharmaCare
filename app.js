@@ -5,6 +5,7 @@ app.config(function($routeProvider) {
         templateUrl: 'views/home.html',
         controller: 'HomeController'
     })
+    
     .when("/auth", {
 			templateUrl: "views/auth.html",
 			controller: "authController",
@@ -13,5 +14,8 @@ app.config(function($routeProvider) {
         templateUrl: 'views/about.html',
         controller: 'AboutController'
     })
-    .otherwise({ redirectTo: '/' });
+    .when("/", {
+    templateUrl: "views/home.html",
+    controller: "HomeController"
+}).otherwise({ redirectTo: '/' });
 });
