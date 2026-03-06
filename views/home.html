@@ -1,0 +1,211 @@
+<section id="hero-section" ng-controller="HomeController">
+    <div class="hero-bg-blur hero-blur-1"></div>
+    <div class="hero-bg-blur hero-blur-2"></div>
+
+    <div id="hero-content">
+        <div id="hero-text">
+            <div id="hero-breadcrumb">wellness essentials</div>
+            <h1 id="hero-title" ng-bind-html="hero.title"></h1>
+            <p id="hero-subtitle">{{ hero.subtitle }}</p>
+            
+            <div id="hero-cta-group">
+                <a href="{{ hero.ctaLink }}" class="hero-btn hero-btn-primary">
+                    <span>{{ hero.ctaText }}</span>
+                </a>
+                <a href="#!/products" class="hero-btn hero-btn-secondary">
+                    Explore Products
+                </a>
+            </div>
+
+            <div id="hero-trust">
+                <div class="trust-item">
+                    <span class="trust-icon">✓</span>
+                    <span>Fast, Free Shipping</span>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">✓</span>
+                    <span>100% Authentic</span>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">✓</span>
+                    <span>30-Day Guarantee</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="hero-image-container">
+            <div id="hero-image-wrapper">
+                <img id="hero-img" ng-src="{{ hero.image }}" alt="Health products"
+                    onerror="this.style.background='linear-gradient(160deg, #249e94 0%, #005461 100%)'">
+            </div>
+
+            <div id="hero-badge">
+                <div id="badge-content">
+                    <span id="badge-percent">{{ badge.percent }}%</span>
+                    <span id="badge-label">Satisfaction</span>
+                    <div id="badge-avatars">
+                        <span class="badge-avatar" ng-repeat="avatar in badge.avatars"
+                            ng-style="{'background': avatar.color}">
+                            <img ng-src="{{ avatar.src }}" alt="customer" onerror="this.style.display='none'">
+                        </span>
+                        <span style="color: var(--accent);">+3k</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Flash Sale Section -->
+<section id="flash-sale-section">
+    <div id="flash-sale-container">
+        <div id="flash-sale-header">
+            <h2 id="flash-sale-title"> Flash Sale</h2>
+            <p id="flash-sale-subtitle">Limited time offers</p>
+        </div>
+
+        <!-- Loading state -->
+        <div ng-if="flashLoading" class="loading-spinner">
+            <p>Loading deals...</p>
+        </div>
+
+        <!-- Error state -->
+        <div ng-if="flashError" class="error-message">
+            <p>{{ flashError }}</p>
+        </div>
+
+        <!-- Products grid -->
+        <div class="products-grid" ng-if="!flashLoading && !flashError">
+            <div class="product-card" ng-repeat="product in flashSaleProducts" ng-click="viewProduct(product.id)">
+                <div class="product-image">
+                    <img ng-src="{{ product.img_url }}" alt="{{ product.name }}"
+                        onerror="this.src='images/placeholder.jpg'">
+                    <div class="product-badge">{{ product.discount }}% OFF</div>
+                </div>
+                <div id="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-description">{{ product.description }}</p>
+                    <div id="product-footer">
+                        <div class="price-group">
+                            <span class="product-price">${{ product.price }}</span>
+                            <span class="product-original-price">${{ product.originalPrice }}</span>
+                        </div>
+                        <button class="product-add-btn" ng-click="$event.stopPropagation(); addToCart(product)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="featured-footer">
+            <a href="#!/products?sale=true" class="view-all-btn">View All Sale Items →</a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured / Bestsellers Section -->
+<section id="featured-section">
+    <div id="featured-container">
+        <div id="featured-header">
+            <h2 id="featured-title">Bestselling Collections</h2>
+            <p id="featured-subtitle">Discover our most loved wellness products</p>
+        </div>
+
+        <!-- Loading state -->
+        <div ng-if="featuredLoading" class="loading-spinner">
+            <p>Loading products...</p>
+        </div>
+
+        <!-- Error state -->
+        <div ng-if="featuredError" class="error-message">
+            <p>{{ featuredError }}</p>
+        </div>
+
+        <!-- Products grid -->
+        <div class="products-grid" ng-if="!featuredLoading && !featuredError">
+            <div class="product-card" ng-repeat="product in featuredProducts" ng-click="viewProduct(product.id)">
+                <div class="product-image">
+                    <img ng-src="{{ product.img_url }}" alt="{{ product.name }}"
+                        onerror="this.src='images/placeholder.jpg'">
+                    <div class="product-badge">Best Seller</div>
+                </div>
+                <div id="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-description">{{ product.description }}</p>
+                    <div id="product-footer">
+                        <span class="product-price">${{ product.price }}</span>
+                        <button class="product-add-btn" ng-click="$event.stopPropagation(); addToCart(product)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="featured-footer">
+            <a href="#!/products" class="view-all-btn">View All Products →</a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section id="categories-section">
+    <div id="categories-container">
+        <h2 id="categories-title">Shop by Category</h2>
+        <p id="categories-subtitle">Find exactly what you need</p>
+
+        <div ng-if="categoriesLoading" class="loading-spinner">
+            <p>Loading categories...</p>
+        </div>
+
+        <div class="categories-grid" ng-if="!categoriesLoading">
+            <div class="category-card" ng-repeat="cat in categories">
+                <div class="category-icon">
+                    <img ng-src="{{ cat.img_url }}" alt="{{ cat.name }}" />
+                </div>
+                <h3 class="category-name">{{ cat.name }}</h3>
+                <a href="#!/products?category={{ cat.id }}" class="category-link">Browse →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section id="faq">
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <p class="section-subtitle">Find answers to common questions</p>
+    <div id="faq-container">
+        <div class="faq-item" ng-repeat="faq in faqs" ng-class="{active: faq.open}">
+            <button class="faq-question" type="button" ng-click="faq.open = !faq.open">
+                <span>{{ faq.question }}</span>
+                <span class="faq-toggle">▼</span>
+            </button>
+            <div class="faq-answer">
+                <p>{{ faq.answer }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section id="benefits-section">
+    <div id="benefits-container">
+        <div class="benefit-card">
+            <div class="benefit-icon">🚚</div>
+            <h3>Express Delivery</h3>
+            <p>Get your wellness essentials delivered to your door in 24-48 hours</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">🔒</div>
+            <h3>Secure & Safe</h3>
+            <p>All products are verified authentic with secure payment options</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">💬</div>
+            <h3>Expert Support</h3>
+            <p>Our wellness experts are here to help 24/7 via chat and phone</p>
+        </div>
+        <div class="benefit-card">
+            <div class="benefit-icon">♻️</div>
+            <h3>Eco-Friendly</h3>
+            <p>Sustainable packaging and responsible sourcing of all products</p>
+        </div>
+    </div>
+</section>
