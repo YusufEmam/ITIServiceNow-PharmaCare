@@ -1,4 +1,10 @@
 app.service("toastrService", function () {
+	toastr.options = {
+		closeButton: true,
+		positionClass: "toast-top-right",
+		timeOut: "1000",
+	};
+
 	return {
 		success: function (message) {
 			toastr.success(message);
