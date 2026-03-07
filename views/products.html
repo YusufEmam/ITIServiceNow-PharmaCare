@@ -1,0 +1,220 @@
+<section id="products-page">
+
+    <!-- Page Header -->
+    <div id="products-header" class="py-4 px-3">
+        <div class="container-xl d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <div>
+                <h1 class="fw-bold text-white mb-1">All Products</h1>
+                <p class="mb-0 text-white-50 small" ng-if="!loading">
+                    <span ng-if="!hasActiveFilters()">{{ totalResults }} products available</span>
+                    <span ng-if="hasActiveFilters()">{{ totalResults }} results found</span>
+                </p>
+            </div>
+            <a href="#!/" class="back-link">← Back to Home</a>
+        </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div id="products-controls" class="py-3 px-3 sticky-top bg-white border-bottom shadow-sm">
+        <div class="container-xl d-flex align-items-center gap-2 flex-wrap">
+
+            <div id="search-wrap" class="flex-grow-1">
+                <span class="search-icon">&#9906;</span>
+                <input type="text" id="products-search" class="form-control"
+                       placeholder="Search products..."
+                       ng-model="searchQuery"
+                       ng-change="onSearchChange()" />
+                <button class="search-clear" ng-if="searchQuery" ng-click="clearSearch()">&#10005;</button>
+            </div>
+
+            <select class="form-select w-auto" ng-model="selectedCategory" ng-change="onCategoryChange()">
+                <option value="">All Categories</option>
+                <option ng-repeat="cat in categories" value="{{ cat.id }}">{{ cat.name }}</option>
+            </select>
+
+            <select class="form-select w-auto" ng-model="sortOption" ng-change="onSortChange()">
+                <option value="name_asc">Name: A → Z</option>
+                <option value="name_desc">Name: Z → A</option>
+                <option value="price_asc">Price: Low → High</option>
+                <option value="price_desc">Price: High → Low</option>
+            </select>
+
+            <button class="btn btn-outline-danger btn-sm fw-bold px-3"
+                    ng-if="hasActiveFilters()"
+                    ng-click="clearFilters()">
+                Clear Filters
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-xl py-4 px-3" style="min-height: 60vh;">
+
+        <!-- Loading -->
+        <div class="text-center py-5" ng-if="loading">
+            <div class="spinner-border mb-3" role="status" style="color: var(--primary);"></div>
+            <p class="text-muted">Loading products...</p>
+        </div>
+
+        <!-- Error -->
+        <div class="text-center py-5" ng-if="!loading && error">
+            <p class="fw-semibold" style="color: var(--accent);">{{ error }}</p>
+            <button class="btn btn-outline-danger mt-2" ng-click="loadProducts()">Try Again</button>
+        </div>
+
+        <!-- Empty -->
+        <div class="text-center py-5" ng-if="!loading && !error && filteredProducts.length === 0">
+            <div class="fs-1 mb-3">&#128269;</div>
+            <p class="fw-bold fs-5 mb-1">No products found</p>
+            <p class="text-muted small mb-4">Try adjusting your search or filters</p>
+            <button class="btn btn-outline-secondary" ng-click="clearFilters()">Clear All Filters</button>
+        </div>
+
+        <!-- Grid -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4 mb-5"
+             ng-if="!loading && !error && filteredProducts.length > 0">
+
+            <div class="col" ng-repeat="product in filteredProducts">
+                <div class="product-card h-100" ng-click="openModal(product)">
+
+                    <div class="product-card-image">
+                        <img ng-src="{{ product.img_url }}" alt="{{ product.name }}"
+                             onerror="this.src='images/placeholder.jpg'" />
+                        <div class="product-tag product-tag--bestseller" ng-if="product.tag === 'bestseller'">Best Seller</div>
+                        <div class="product-tag product-tag--flash"      ng-if="product.tag === 'flash'">Flash Sale</div>
+                        <div class="product-card-overlay">
+                            <button class="quick-view-btn"
+                                    ng-click="$event.stopPropagation(); openModal(product)">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <p class="product-card-category mb-1">{{ getCategoryName(product.category_id) }}</p>
+                        <h3 class="product-card-name mb-1">{{ product.name }}</h3>
+                        <p class="product-card-desc text-muted small mb-3">{{ product.description }}</p>
+
+                        <div class="d-flex align-items-center justify-content-between mt-auto">
+                            <span class="product-card-price">${{ product.price }}</span>
+
+                            <!-- Not in cart: show + button -->
+                            <button class="add-btn"
+                                    ng-if="!cartQty[product.id]"
+                                    ng-click="$event.stopPropagation(); addToCart(product)"
+                                    ng-disabled="product.stock === 0"
+                                    ng-class="{ 'out-of-stock': product.stock === 0 }">
+                                <span ng-if="product.stock > 0">+</span>
+                                <span ng-if="product.stock === 0" class="out-label">Out</span>
+                            </button>
+
+                            <!-- In cart: show qty stepper -->
+                            <div class="qty-stepper" ng-if="cartQty[product.id]"
+                                 ng-click="$event.stopPropagation()">
+                                <button class="qty-step-btn" ng-click="changeQty(product, -1)">−</button>
+                                <span class="qty-step-val">{{ cartQty[product.id] }}</span>
+                                <button class="qty-step-btn" ng-click="changeQty(product, 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav ng-if="!loading && !error && totalPages > 1">
+            <ul class="pagination justify-content-center flex-wrap gap-1">
+                <li class="page-item" ng-class="{ disabled: currentPage === 1 }">
+                    <button class="page-link rounded-2" ng-click="prevPage()">&#8592;</button>
+                </li>
+                <li class="page-item"
+                    ng-repeat="p in pages track by $index"
+                    ng-class="{ active: p === currentPage, disabled: p === '...' }">
+                    <button class="page-link rounded-2" ng-click="goToPage(p)">{{ p }}</button>
+                </li>
+                <li class="page-item" ng-class="{ disabled: currentPage === totalPages }">
+                    <button class="page-link rounded-2" ng-click="nextPage()">&#8594;</button>
+                </li>
+            </ul>
+        </nav>
+
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 overflow-hidden" ng-if="selectedProduct">
+                <div class="modal-body p-0">
+                    <div class="row g-0">
+
+                        <!-- Image panel -->
+                        <div class="col-md-5 modal-img-panel">
+                            <img ng-src="{{ selectedProduct.img_url }}"
+                                 alt="{{ selectedProduct.name }}"
+                                 onerror="this.src='images/placeholder.jpg'"
+                                 class="modal-product-img" />
+                            <div class="modal-tag modal-tag--bestseller" ng-if="selectedProduct.tag === 'bestseller'">Best Seller</div>
+                            <div class="modal-tag modal-tag--flash"      ng-if="selectedProduct.tag === 'flash'">Flash Sale</div>
+                        </div>
+
+                        <!-- Info panel -->
+                        <div class="col-md-7 d-flex flex-column p-4">
+
+                            <button type="button" class="btn-close ms-auto mb-3"
+                                    data-bs-dismiss="modal" aria-label="Close"></button>
+
+                            <p class="modal-category mb-1">{{ getCategoryName(selectedProduct.category_id) }}</p>
+                            <h2 class="modal-product-name mb-3">{{ selectedProduct.name }}</h2>
+
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span class="modal-price">${{ selectedProduct.price }}</span>
+                                <span class="modal-stock-badge"
+                                      ng-class="{
+                                          'modal-stock-badge--in':  selectedProduct.stock > 0,
+                                          'modal-stock-badge--out': selectedProduct.stock === 0
+                                      }">
+                                    <span ng-if="selectedProduct.stock > 0">In Stock</span>
+                                    <span ng-if="selectedProduct.stock === 0">Out of Stock</span>
+                                </span>
+                            </div>
+
+                            <hr class="my-2">
+                            <p class="modal-description mb-4">{{ selectedProduct.description }}</p>
+
+                            <div class="modal-meta mb-4" ng-if="selectedProduct.stock > 0">
+                                <span class="modal-meta-label">Available:</span>
+                                <span class="modal-meta-value">{{ selectedProduct.stock }} units</span>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex gap-2 mt-auto">
+
+                                <!-- Not in cart -->
+                                <button class="btn modal-btn-add flex-grow-1"
+                                        ng-if="!cartQty[selectedProduct.id]"
+                                        ng-disabled="selectedProduct.stock === 0"
+                                        ng-click="addToCart(selectedProduct)">
+                                    Add to Cart
+                                </button>
+
+                                <!-- In cart: stepper -->
+                                <div class="modal-qty-stepper flex-grow-1"
+                                     ng-if="cartQty[selectedProduct.id]">
+                                    <button class="modal-qty-btn" ng-click="changeQty(selectedProduct, -1)">−</button>
+                                    <span class="modal-qty-val">{{ cartQty[selectedProduct.id] }} in cart</span>
+                                    <button class="modal-qty-btn" ng-click="changeQty(selectedProduct, 1)">+</button>
+                                </div>
+
+                                <button class="btn modal-btn-close" data-bs-dismiss="modal">Close</button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>

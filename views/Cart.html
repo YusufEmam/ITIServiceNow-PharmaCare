@@ -1,0 +1,394 @@
+<section id="cart-page" ng-controller="CartController">
+
+    <!-- Page Header -->
+    <div id="cart-header" class="py-4 px-3">
+        <div class="container-xl">
+            <h1 class="fw-bold text-white mb-0">{{ steps[currentStep] }}</h1>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="cart-progress">
+        <div class="container-xl">
+            <div class="progress-strip">
+                <div class="prog-step"
+                     ng-repeat="step in steps track by $index"
+                     ng-class="{
+                         'active': $index === currentStep,
+                         'done':   $index < currentStep
+                     }"
+                     ng-click="$index < currentStep && goToStep($index)">
+                    <span class="prog-num">
+                        <span ng-if="$index >= currentStep">{{ $index + 1 }}</span>
+                        <i class="bi bi-check-lg" ng-if="$index < currentStep"></i>
+                    </span>
+                    <span class="prog-label">{{ step }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-xl px-3 py-4" style="min-height: 60vh;">
+
+        <!-- ── STEP 0: Cart ─────────────────────────────────────────────── -->
+        <div ng-show="currentStep === 0">
+
+            <!-- Loading -->
+            <div class="text-center py-5" ng-if="loading">
+                <div class="spinner-border mb-3" role="status" style="color: var(--primary);"></div>
+                <p class="text-muted">Loading your cart...</p>
+            </div>
+
+            <!-- Empty cart -->
+            <div class="text-center py-5" ng-if="!loading && cartItems.length === 0">
+                <div class="fs-1 mb-3">🛒</div>
+                <p class="fw-bold fs-5 mb-1">Your cart is empty</p>
+                <p class="text-muted small mb-4">Add some products to get started</p>
+                <a href="#!/products" class="btn cart-btn-primary px-4">Browse Products</a>
+            </div>
+
+            <div ng-if="!loading && cartItems.length > 0">
+                <div class="row g-4">
+
+                    <!-- Cart Items -->
+                    <div class="col-lg-7">
+
+                        <!-- Free shipping bar -->
+                        <div class="free-ship-bar mb-4" ng-if="getFreeShippingRemaining() > 0">
+                            <span class="bi bi-truck me-2"></span>
+                            Add <strong>${{ getFreeShippingRemaining() | number:2 }}</strong> more for free shipping
+                            <div class="free-ship-track mt-2">
+                                <div class="free-ship-fill" ng-style="{ width: getFreeShippingProgress() + '%' }"></div>
+                            </div>
+                        </div>
+                        <div class="free-ship-bar free-ship-bar--done mb-4" ng-if="getFreeShippingRemaining() === 0">
+                            <span class="bi bi-truck-fill me-2"></span>
+                            <strong>You qualify for free shipping!</strong>
+                        </div>
+
+                        <!-- Items list -->
+                        <div class="cart-items-list">
+                            <div class="cart-item" ng-repeat="item in cartItems">
+                                <div class="cart-item-img">
+                                    <img ng-src="{{ item.medicine.img_url }}" alt="{{ item.medicine.name }}"
+                                         onerror="this.src='images/placeholder.jpg'" />
+                                </div>
+                                <div class="cart-item-body">
+                                    <div class="cart-item-top">
+                                        <div>
+                                            <p class="cart-item-name">{{ item.medicine.name }}</p>
+                                            <p class="cart-item-sub text-muted small mb-0">{{ item.medicine.description }}</p>
+                                        </div>
+                                        <span class="cart-item-price">${{ (item.medicine.price * item.quantity) | number:2 }}</span>
+                                    </div>
+                                    <div class="cart-item-footer">
+                                        <div class="qty-control">
+                                            <button class="qty-btn" ng-click="decrementQty(item)" ng-disabled="item.quantity <= 1">−</button>
+                                            <span class="qty-val">{{ item.quantity }}</span>
+                                            <button class="qty-btn" ng-click="incrementQty(item)" ng-disabled="item.quantity >= item.medicine.stock">+</button>
+                                        </div>
+                                        <button class="cart-remove-btn" ng-click="removeItem(item)">
+                                            <i class="bi bi-trash3"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="#!/products" class="cart-continue-link">← Continue Shopping</a>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="col-lg-5">
+                        <div class="order-summary-box">
+                            <h6 class="summary-title">Order Summary</h6>
+
+                            <div class="summary-row">
+                                <span class="text-muted">Subtotal ({{ getItemCount() }} items)</span>
+                                <span>${{ getSubtotal() | number:2 }}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="text-muted">Shipping</span>
+                                <span class="text-success fw-semibold">Free</span>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <div class="summary-total">
+                                <span>Total</span>
+                                <span>${{ getTotal() | number:2 }}</span>
+                            </div>
+
+                            <button class="btn cart-btn-primary w-100 mt-4" ng-click="goToStep(1)">
+                                Proceed to Checkout →
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ── STEP 1: Delivery ─────────────────────────────────────────── -->
+        <div ng-show="currentStep === 1">
+            <div class="row g-4">
+
+                <div class="col-lg-7">
+                    <div class="checkout-form-box">
+
+                        <h6 class="form-section-title">Contact Information</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6">
+                                <label class="form-label cart-label">First Name</label>
+                                <input type="text" class="form-control cart-input"
+                                       ng-model="delivery.firstName"
+                                       ng-class="{ 'is-invalid': delivery.errors.firstName }"
+                                       placeholder="John" />
+                                <div class="invalid-feedback">{{ delivery.errors.firstName }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label cart-label">Last Name</label>
+                                <input type="text" class="form-control cart-input"
+                                       ng-model="delivery.lastName"
+                                       ng-class="{ 'is-invalid': delivery.errors.lastName }"
+                                       placeholder="Doe" />
+                                <div class="invalid-feedback">{{ delivery.errors.lastName }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label cart-label">Email</label>
+                                <input type="email" class="form-control cart-input"
+                                       ng-model="delivery.email"
+                                       ng-class="{ 'is-invalid': delivery.errors.email }"
+                                       placeholder="john@example.com" />
+                                <div class="invalid-feedback">{{ delivery.errors.email }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label cart-label">Phone</label>
+                                <input type="tel" class="form-control cart-input"
+                                       ng-model="delivery.phone"
+                                       ng-class="{ 'is-invalid': delivery.errors.phone }"
+                                       placeholder="+1 555 000 0000" />
+                                <div class="invalid-feedback">{{ delivery.errors.phone }}</div>
+                            </div>
+                        </div>
+
+                        <h6 class="form-section-title">Delivery Address</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <label class="form-label cart-label">Street Address</label>
+                                <input type="text" class="form-control cart-input"
+                                       ng-model="delivery.street"
+                                       ng-class="{ 'is-invalid': delivery.errors.street }"
+                                       placeholder="123 Main St" />
+                                <div class="invalid-feedback">{{ delivery.errors.street }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label cart-label">City</label>
+                                <input type="text" class="form-control cart-input"
+                                       ng-model="delivery.city"
+                                       ng-class="{ 'is-invalid': delivery.errors.city }"
+                                       placeholder="Cairo" />
+                                <div class="invalid-feedback">{{ delivery.errors.city }}</div>
+                            </div>
+                        </div>
+
+                        <h6 class="form-section-title">Delivery Method</h6>
+                        <div class="delivery-options mb-4">
+                            <label class="delivery-opt" ng-class="{ selected: delivery.method === 'standard' }">
+                                <input type="radio" name="delivMethod" value="standard" ng-model="delivery.method" />
+                                <div class="delivery-opt-info">
+                                    <div class="delivery-opt-name">Standard Delivery</div>
+                                    <div class="delivery-opt-desc text-muted small">2-3 business days</div>
+                                </div>
+                                <span class="text-success fw-semibold small">Free</span>
+                            </label>
+                            <label class="delivery-opt" ng-class="{ selected: delivery.method === 'express' }">
+                                <input type="radio" name="delivMethod" value="express" ng-model="delivery.method" />
+                                <div class="delivery-opt-info">
+                                    <div class="delivery-opt-name">Express Delivery</div>
+                                    <div class="delivery-opt-desc text-muted small">Next business day</div>
+                                </div>
+                                <span class="text-success fw-semibold small">Free</span>
+                            </label>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2">
+                            <button class="btn cart-btn-primary" ng-click="goToStep(2)">Continue to Payment →</button>
+                            <button class="btn cart-btn-ghost"   ng-click="goToStep(0)">← Back to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini summary -->
+                <div class="col-lg-5">
+                    <div class="order-summary-box sticky-top" style="top: 80px;">
+                        <h6 class="summary-title">Your Order</h6>
+                        <div class="mini-item" ng-repeat="item in cartItems">
+                            <img ng-src="{{ item.medicine.img_url }}" alt="{{ item.medicine.name }}"
+                                 onerror="this.src='images/placeholder.jpg'" />
+                            <div class="mini-item-info">
+                                <p class="mini-item-name">{{ item.medicine.name }}</p>
+                                <p class="text-muted small mb-0">Qty {{ item.quantity }}</p>
+                            </div>
+                            <span class="mini-item-price">${{ (item.medicine.price * item.quantity) | number:2 }}</span>
+                        </div>
+                        <hr class="my-3">
+                        <div class="summary-total">
+                            <span>Total</span>
+                            <span>${{ getTotal() | number:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ── STEP 2: Payment ──────────────────────────────────────────── -->
+        <div ng-show="currentStep === 2">
+            <div class="row g-4">
+
+                <div class="col-lg-7">
+                    <div class="checkout-form-box">
+
+                        <h6 class="form-section-title">Payment Method</h6>
+
+                        <!-- Cash on delivery only -->
+                        <div class="delivery-options mb-4">
+                            <label class="delivery-opt selected">
+                                <input type="radio" checked disabled />
+                                <div class="delivery-opt-info">
+                                    <div class="delivery-opt-name">💵 Cash on Delivery</div>
+                                    <div class="delivery-opt-desc text-muted small">Pay when your order arrives</div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="cash-note mb-4">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Please prepare the exact amount of
+                            <strong>${{ getTotal() | number:2 }}</strong> upon delivery.
+                        </div>
+
+                        <h6 class="form-section-title">Delivery Summary</h6>
+                        <div class="summary-row mb-1">
+                            <span class="text-muted">Name</span>
+                            <span>{{ delivery.firstName }} {{ delivery.lastName }}</span>
+                        </div>
+                        <div class="summary-row mb-1">
+                            <span class="text-muted">Address</span>
+                            <span>{{ delivery.street }}, {{ delivery.city }}</span>
+                        </div>
+                        <div class="summary-row mb-4">
+                            <span class="text-muted">Method</span>
+                            <span class="text-capitalize">{{ delivery.method }}</span>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2">
+                            <button class="btn cart-btn-primary"
+                                    ng-click="placeOrder()"
+                                    ng-disabled="placingOrder">
+                                <span ng-if="!placingOrder">Place Order · ${{ getTotal() | number:2 }}</span>
+                                <span ng-if="placingOrder">
+                                    <span class="spinner-border spinner-border-sm me-2"></span>Placing Order...
+                                </span>
+                            </button>
+                            <button class="btn cart-btn-ghost" ng-click="goToStep(1)">← Back to Delivery</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini summary -->
+                <div class="col-lg-5">
+                    <div class="order-summary-box sticky-top" style="top: 80px;">
+                        <h6 class="summary-title">Your Order</h6>
+                        <div class="mini-item" ng-repeat="item in cartItems">
+                            <img ng-src="{{ item.medicine.img_url }}" alt="{{ item.medicine.name }}"
+                                 onerror="this.src='images/placeholder.jpg'" />
+                            <div class="mini-item-info">
+                                <p class="mini-item-name">{{ item.medicine.name }}</p>
+                                <p class="text-muted small mb-0">Qty {{ item.quantity }}</p>
+                            </div>
+                            <span class="mini-item-price">${{ (item.medicine.price * item.quantity) | number:2 }}</span>
+                        </div>
+                        <hr class="my-3">
+                        <div class="summary-row">
+                            <span class="text-muted">Subtotal</span>
+                            <span>${{ getSubtotal() | number:2 }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-muted">Shipping</span>
+                            <span class="text-success">Free</span>
+                        </div>
+                        <hr class="my-3">
+                        <div class="summary-total">
+                            <span>Total</span>
+                            <span>${{ getTotal() | number:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ── STEP 3: Confirm ──────────────────────────────────────────── -->
+        <div ng-show="currentStep === 3">
+            <div class="confirm-screen text-center">
+
+                <div class="confirm-checkmark">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+
+                <h2 class="confirm-title">Order Placed!</h2>
+                <p class="text-muted mb-3">
+                    Thank you, <strong>{{ delivery.firstName }}</strong>!
+                    Your order has been received and is being prepared.
+                </p>
+                <div class="confirm-ref">{{ orderRef }}</div>
+
+                <div class="confirm-details-box mt-5">
+                    <div class="row g-0">
+
+                        <div class="col-md-6 p-4 border-end">
+                            <h6 class="form-section-title text-start">Delivery Details</h6>
+                            <div class="summary-row"><span class="text-muted">Name</span><span>{{ delivery.firstName }} {{ delivery.lastName }}</span></div>
+                            <div class="summary-row"><span class="text-muted">Email</span><span>{{ delivery.email }}</span></div>
+                            <div class="summary-row"><span class="text-muted">Address</span><span>{{ delivery.street }}, {{ delivery.city }}</span></div>
+                            <div class="summary-row"><span class="text-muted">Method</span><span class="text-capitalize">{{ delivery.method }}</span></div>
+                        </div>
+
+                        <div class="col-md-6 p-4">
+                            <h6 class="form-section-title text-start">Order Summary</h6>
+                            <div class="summary-row"><span class="text-muted">Subtotal</span><span>${{ getSubtotal() | number:2 }}</span></div>
+                            <div class="summary-row"><span class="text-muted">Shipping</span><span class="text-success">Free</span></div>
+                            <div class="summary-row fw-bold"><span>Total Charged</span><span style="color: var(--primary);">${{ getTotal() | number:2 }}</span></div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Benefits -->
+                <div class="confirm-benefits mt-5">
+                    <div class="confirm-benefit">
+                        <i class="bi bi-truck"></i>
+                        <span>Express Delivery</span>
+                    </div>
+                    <div class="confirm-benefit">
+                        <i class="bi bi-shield-check"></i>
+                        <span>100% Authentic</span>
+                    </div>
+                    <div class="confirm-benefit">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        <span>30-Day Returns</span>
+                    </div>
+                    <div class="confirm-benefit">
+                        <i class="bi bi-headset"></i>
+                        <span>24/7 Support</span>
+                    </div>
+                </div>
+
+                <a href="#!/products" class="btn cart-btn-primary px-5 mt-5">Continue Shopping →</a>
+            </div>
+        </div>
+
+    </div>
+</section>
