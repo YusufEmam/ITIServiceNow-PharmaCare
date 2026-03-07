@@ -72,10 +72,3 @@
 	filter: invert(1);
 	box-shadow: none;
 }
-
-/* .toast-stack {
-	position: fixed;
-	bottom: 20px;
-	right: 20px;
-	z-index: 9999;
-} */
