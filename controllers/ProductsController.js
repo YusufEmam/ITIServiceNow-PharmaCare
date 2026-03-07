@@ -1,4 +1,4 @@
-app.controller("ProductsController", function ($scope, $location, productService) {
+app.controller("ProductsController", function ($scope, $location, productService, cartService, userService, toastrService) {
 
     $scope.products         = [];
     $scope.filteredProducts = [];
@@ -12,19 +12,25 @@ app.controller("ProductsController", function ($scope, $location, productService
     $scope.sortOption       = "name_asc";
     var searchTimeout = null;
 
-    $scope.currentPage = 1;//first page to open
-    $scope.pageSize    = 12;//how many items in each page
-    $scope.totalPages  = 1;//to be calculated after fetch
-    $scope.pages       = [];//array of pages for display(gets calculated)
+    $scope.currentPage = 1;
+    $scope.pageSize    = 12;
+    $scope.totalPages  = 1;
+    $scope.pages       = [];
+
+    // cartQty[productId] = qty in cart (0 = not in cart)
+    $scope.cartQty = {};
 
     // ── Init ───────────────────────────────────────────────────────────────
     function init() {
-        var params = $location.search(); // reads URL
-        if (params.category) $scope.selectedCategory = params.category; // if URL has ?category=2, pre-select that category on page load
+        var params = $location.search();
+        if (params.category) $scope.selectedCategory = params.category;
         if (params.search)   $scope.searchQuery      = params.search;
 
         loadCategories();
         loadProducts();
+
+        var user = userService.activeUser;
+        if (user) { loadCartQtys(user.id); }
     }
 
     function loadCategories() {
@@ -40,7 +46,7 @@ app.controller("ProductsController", function ($scope, $location, productService
 
         productService.getAllMedicines().then(
             function (res) {
-                $scope.products = res.data.filter(function (p) { return !p.is_deleted; });             // filters out soft-deleted medicines (is_deleted = true)
+                $scope.products = res.data.filter(function (p) { return !p.is_deleted; });
                 $scope.loading  = false;
                 applyFilters();
             },
@@ -52,39 +58,96 @@ app.controller("ProductsController", function ($scope, $location, productService
         );
     }
 
+    // ── Cart ───────────────────────────────────────────────────────────────
+    function loadCartQtys(userId) {
+        cartService.getCartItems(userId).then(function (res) {
+            var map = {};
+            res.data.forEach(function (item) { map[item.medicine_id] = item.quantity; });
+            $scope.cartQty = map;
+        });
+    }
+
+    $scope.addToCart = function (product) {
+        if (!product || product.stock === 0) return;
+
+        var user = userService.activeUser;
+        if (!user) {
+            toastrService.info("Please log in to add items to your cart.");
+            $location.path("/auth");
+            return;
+        }
+
+        $scope.cartQty[product.id] = 1;  // optimistic
+        cartService.addItem(user.id, product.id, 1).then(
+            function () { toastrService.success(product.name + " added to cart."); },
+            function (err) {
+                console.error("Add to cart failed:", err);
+                $scope.cartQty[product.id] = 0;
+                toastrService.error("Failed to add item. Please try again.");
+            }
+        );
+    };
+
+    $scope.changeQty = function (product, delta) {
+        var user = userService.activeUser;
+        if (!user) return;
+
+        var current = $scope.cartQty[product.id] || 0;
+        var newQty  = current + delta;
+
+        if (newQty <= 0) {
+            cartService.getCartItems(user.id).then(function (res) {
+                var item = res.data.find(function (i) { return i.medicine_id === product.id; });
+                if (!item) return;
+                cartService.removeItem(item.id).then(function () {
+                    $scope.cartQty[product.id] = 0;
+                });
+            });
+        } else if (newQty > product.stock) {
+            toastrService.warning("Only " + product.stock + " units available.");
+        } else {
+            $scope.cartQty[product.id] = newQty;  // optimistic
+            cartService.getCartItems(user.id).then(function (res) {
+                var item = res.data.find(function (i) { return i.medicine_id === product.id; });
+                if (!item) return;
+                cartService.updateQuantity(item.id, newQty).then(null, function () {
+                    $scope.cartQty[product.id] = current;
+                    toastrService.error("Failed to update quantity.");
+                });
+            });
+        }
+    };
+
     // ── Filter + Sort + Paginate ───────────────────────────────────────────
     function applyFilters() {
         var result = $scope.products.slice();
-//search filter
+
         if ($scope.searchQuery && $scope.searchQuery.trim() !== "") {
-            var q = $scope.searchQuery.trim().toLowerCase();//format so search is not casesensitivw 
+            var q = $scope.searchQuery.trim().toLowerCase();
             result = result.filter(function (p) {
                 return p.name.toLowerCase().indexOf(q) !== -1 ||
                        (p.description && p.description.toLowerCase().indexOf(q) !== -1);
             });
-                    // keeps only products where name OR description contains the search term
-
         }
-//cat filter
+
         if ($scope.selectedCategory !== "") {
             result = result.filter(function (p) {
-                return String(p.category_id) === String($scope.selectedCategory);   // String() on both sides avoids type mismatch
-
+                return String(p.category_id) === String($scope.selectedCategory);
             });
         }
-//sort 
+
         result.sort(function (a, b) {
             switch ($scope.sortOption) {
                 case "name_asc":   return a.name.localeCompare(b.name);
                 case "name_desc":  return b.name.localeCompare(a.name);
-                case "price_asc":  return a.price - b.price; 
+                case "price_asc":  return a.price - b.price;
                 case "price_desc": return b.price - a.price;
                 default:           return 0;
             }
         });
-//pagenation cqlculations
+
         $scope.totalResults = result.length;
-        $scope.totalPages   = Math.max(1, Math.ceil(result.length / $scope.pageSize)); //totalPages = Math.ceil(23 / 5) = 5 pages if only one page max returns 1 Math.max(1,...) ensures never 0 pages
+        $scope.totalPages   = Math.max(1, Math.ceil(result.length / $scope.pageSize));
         $scope.currentPage  = Math.min($scope.currentPage, $scope.totalPages);
         $scope.buildPageRange();
 
@@ -120,23 +183,13 @@ app.controller("ProductsController", function ($scope, $location, productService
         modal.show();
     };
 
-    // ── Cart ───────────────────────────────────────────────────────────────
-    $scope.addToCart = function (product) {
-        if (!product || product.stock === 0) return;
-        // Wire up to your cart service here
-        console.log("Add to cart:", product.id, product.name);
-    };
-
     // ── Filter actions ─────────────────────────────────────────────────────
     $scope.onSearchChange = function () {
-        if (searchTimeout) clearTimeout(searchTimeout); // cancel previous timer
-
+        if (searchTimeout) clearTimeout(searchTimeout);
         searchTimeout = setTimeout(function () {
             $scope.currentPage = 1;
-            $scope.$apply(function () {   // tell AngularJS to update after setTimeout
-                applyFilters();
-            });
-        }, 400); // wait 400ms after user stops typing
+            $scope.$apply(function () { applyFilters(); });
+        }, 400);
     };
     $scope.clearSearch      = function () { $scope.searchQuery = ""; $scope.currentPage = 1; applyFilters(); };
     $scope.onCategoryChange = function () { $scope.currentPage = 1; applyFilters(); };
@@ -150,14 +203,13 @@ app.controller("ProductsController", function ($scope, $location, productService
         applyFilters();
     };
 
-    // ── Pagination // Navigation functions ─────────────────────────────────────────────────────────
+    // ── Pagination ─────────────────────────────────────────────────────────
     $scope.goToPage = function (page) {
         if (page === "..." || page < 1 || page > $scope.totalPages) return;
         $scope.currentPage = page;
         applyFilters();
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
-
     $scope.prevPage = function () { $scope.goToPage($scope.currentPage - 1); };
     $scope.nextPage = function () { $scope.goToPage($scope.currentPage + 1); };
 

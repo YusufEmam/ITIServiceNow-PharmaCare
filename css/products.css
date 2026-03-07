@@ -57,12 +57,11 @@
 
 /* Pagination */
 .pagination .page-item.active .page-link {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: #fee2e2;
+    background-color: var(--primary);
+    border-color: var(--primary);
 }
-.pagination .page-link { color: var(--text-dark); }
-.pagination .page-link:hover { color: var(--accent); }
+.pagination .page-link { color: var(--primary); }
+.pagination .page-link:hover { color: var(--primary-dark); }
 
 /* ── Product Card ── */
 .product-card {
@@ -313,4 +312,62 @@
     .modal-product-img { min-height: 240px; }
     .modal-product-name { font-size: 1.2rem; }
     .modal-price { font-size: 1.4rem; }
+}
+
+/* ── Qty Stepper (card) ── */
+.qty-stepper {
+    display: flex;
+    align-items: center;
+    border: 2px solid var(--primary);
+    border-radius: 20px;
+    overflow: hidden;
+}
+.qty-step-btn {
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    transition: background 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.qty-step-btn:hover { background: rgba(12, 119, 121, 0.1); }
+.qty-step-val {
+    min-width: 24px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* ── Qty Stepper (modal) ── */
+.modal-qty-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    padding: 8px 16px;
+}
+.modal-qty-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 4px;
+    transition: color 0.15s ease;
+}
+.modal-qty-btn:hover { color: var(--primary-dark); }
+.modal-qty-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
 }

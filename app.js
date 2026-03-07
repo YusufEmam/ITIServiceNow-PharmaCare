@@ -21,6 +21,10 @@ app.config(function ($routeProvider) {
             templateUrl: "views/admin panel/adminHome.html",
             controller: "adminHomeController",
         })
+        .when('/cart', {
+            templateUrl: 'views/cart.html',
+            controller: 'CartController'
+        })
         .when("/admin/customers", {
             templateUrl: "views/admin panel/customersManagement.html",
             controller: "customersManagementController",
