@@ -1,6 +1,6 @@
-<link rel="stylesheet" href="css/home.css">
+<div ng-controller="HomeController">
 
-<section id="hero-section" ng-controller="HomeController">
+<section id="hero-section">
     <div class="hero-bg-blur hero-blur-1"></div>
     <div class="hero-bg-blur hero-blur-2"></div>
 
@@ -66,17 +66,14 @@
             <p id="flash-sale-subtitle">Limited time offers</p>
         </div>
 
-        <!-- Loading state -->
         <div ng-if="flashLoading" class="loading-spinner">
             <p>Loading deals...</p>
         </div>
 
-        <!-- Error state -->
         <div ng-if="flashError" class="error-message">
             <p>{{ flashError }}</p>
         </div>
 
-        <!-- Products grid -->
         <div class="products-grid" ng-if="!flashLoading && !flashError">
             <div class="product-card" ng-repeat="product in flashSaleProducts" ng-click="viewProduct(product.id)">
                 <div class="product-image">
@@ -112,17 +109,14 @@
             <p id="featured-subtitle">Discover our most loved wellness products</p>
         </div>
 
-        <!-- Loading state -->
         <div ng-if="featuredLoading" class="loading-spinner">
             <p>Loading products...</p>
         </div>
 
-        <!-- Error state -->
         <div ng-if="featuredError" class="error-message">
             <p>{{ featuredError }}</p>
         </div>
 
-        <!-- Products grid -->
         <div class="products-grid" ng-if="!featuredLoading && !featuredError">
             <div class="product-card" ng-repeat="product in featuredProducts" ng-click="viewProduct(product.id)">
                 <div class="product-image">
@@ -211,3 +205,5 @@
         </div>
     </div>
 </section>
+
+</div>
