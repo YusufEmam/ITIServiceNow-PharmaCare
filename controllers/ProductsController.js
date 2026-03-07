@@ -1,6 +1,5 @@
 app.controller("ProductsController", function ($scope, $location, productService) {
 
-    // ── State ──────────────────────────────────────────────────────────────
     $scope.products         = [];
     $scope.filteredProducts = [];
     $scope.categories       = [];
@@ -11,16 +10,17 @@ app.controller("ProductsController", function ($scope, $location, productService
     $scope.searchQuery      = "";
     $scope.selectedCategory = "";
     $scope.sortOption       = "name_asc";
+    var searchTimeout = null;
 
-    $scope.currentPage = 1;
-    $scope.pageSize    = 12;
-    $scope.totalPages  = 1;
-    $scope.pages       = [];
+    $scope.currentPage = 1;//first page to open
+    $scope.pageSize    = 12;//how many items in each page
+    $scope.totalPages  = 1;//to be calculated after fetch
+    $scope.pages       = [];//array of pages for display(gets calculated)
 
     // ── Init ───────────────────────────────────────────────────────────────
     function init() {
-        var params = $location.search();
-        if (params.category) $scope.selectedCategory = params.category;
+        var params = $location.search(); // reads URL
+        if (params.category) $scope.selectedCategory = params.category; // if URL has ?category=2, pre-select that category on page load
         if (params.search)   $scope.searchQuery      = params.search;
 
         loadCategories();
@@ -40,7 +40,7 @@ app.controller("ProductsController", function ($scope, $location, productService
 
         productService.getAllMedicines().then(
             function (res) {
-                $scope.products = res.data.filter(function (p) { return !p.is_deleted; });
+                $scope.products = res.data.filter(function (p) { return !p.is_deleted; });             // filters out soft-deleted medicines (is_deleted = true)
                 $scope.loading  = false;
                 applyFilters();
             },
@@ -55,33 +55,36 @@ app.controller("ProductsController", function ($scope, $location, productService
     // ── Filter + Sort + Paginate ───────────────────────────────────────────
     function applyFilters() {
         var result = $scope.products.slice();
-
+//search filter
         if ($scope.searchQuery && $scope.searchQuery.trim() !== "") {
-            var q = $scope.searchQuery.trim().toLowerCase();
+            var q = $scope.searchQuery.trim().toLowerCase();//format so search is not casesensitivw 
             result = result.filter(function (p) {
                 return p.name.toLowerCase().indexOf(q) !== -1 ||
                        (p.description && p.description.toLowerCase().indexOf(q) !== -1);
             });
-        }
+                    // keeps only products where name OR description contains the search term
 
+        }
+//cat filter
         if ($scope.selectedCategory !== "") {
             result = result.filter(function (p) {
-                return String(p.category_id) === String($scope.selectedCategory);
+                return String(p.category_id) === String($scope.selectedCategory);   // String() on both sides avoids type mismatch
+
             });
         }
-
+//sort 
         result.sort(function (a, b) {
             switch ($scope.sortOption) {
                 case "name_asc":   return a.name.localeCompare(b.name);
                 case "name_desc":  return b.name.localeCompare(a.name);
-                case "price_asc":  return a.price - b.price;
+                case "price_asc":  return a.price - b.price; 
                 case "price_desc": return b.price - a.price;
                 default:           return 0;
             }
         });
-
+//pagenation cqlculations
         $scope.totalResults = result.length;
-        $scope.totalPages   = Math.max(1, Math.ceil(result.length / $scope.pageSize));
+        $scope.totalPages   = Math.max(1, Math.ceil(result.length / $scope.pageSize)); //totalPages = Math.ceil(23 / 5) = 5 pages if only one page max returns 1 Math.max(1,...) ensures never 0 pages
         $scope.currentPage  = Math.min($scope.currentPage, $scope.totalPages);
         $scope.buildPageRange();
 
@@ -125,7 +128,16 @@ app.controller("ProductsController", function ($scope, $location, productService
     };
 
     // ── Filter actions ─────────────────────────────────────────────────────
-    $scope.onSearchChange   = function () { $scope.currentPage = 1; applyFilters(); };
+    $scope.onSearchChange = function () {
+        if (searchTimeout) clearTimeout(searchTimeout); // cancel previous timer
+
+        searchTimeout = setTimeout(function () {
+            $scope.currentPage = 1;
+            $scope.$apply(function () {   // tell AngularJS to update after setTimeout
+                applyFilters();
+            });
+        }, 400); // wait 400ms after user stops typing
+    };
     $scope.clearSearch      = function () { $scope.searchQuery = ""; $scope.currentPage = 1; applyFilters(); };
     $scope.onCategoryChange = function () { $scope.currentPage = 1; applyFilters(); };
     $scope.onSortChange     = function () { $scope.currentPage = 1; applyFilters(); };
@@ -138,7 +150,7 @@ app.controller("ProductsController", function ($scope, $location, productService
         applyFilters();
     };
 
-    // ── Pagination ─────────────────────────────────────────────────────────
+    // ── Pagination // Navigation functions ─────────────────────────────────────────────────────────
     $scope.goToPage = function (page) {
         if (page === "..." || page < 1 || page > $scope.totalPages) return;
         $scope.currentPage = page;

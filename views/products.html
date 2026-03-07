@@ -81,7 +81,7 @@
              ng-if="!loading && !error && filteredProducts.length > 0">
 
             <div class="col" ng-repeat="product in filteredProducts">
-                <div class="product-card h-100" ng-click="openModal(product)">
+                <div class="product-card h-100" ng-click="openModal(product)"> 
 
                     <div class="product-card-image">
                         <img ng-src="{{ product.img_url }}" alt="{{ product.name }}"
