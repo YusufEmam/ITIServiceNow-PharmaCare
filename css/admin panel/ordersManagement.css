@@ -1,0 +1,81 @@
+.tbl-head th {
+	background-color: #005461;
+	color: white;
+	font-size: small;
+	text-transform: uppercase;
+}
+
+.tbl-head th:hover {
+	background-color: #0c7779;
+	cursor: pointer;
+}
+
+.badge-pending {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+.badge-delivery {
+	background: #dbeafe;
+	color: #1e40af;
+}
+
+.badge-delivered {
+	background: #d1fae5;
+	color: #065f46;
+}
+
+.badge-cancelled {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.btn-action {
+	width: 30px;
+	height: 30px;
+	padding: 0;
+}
+
+.btn-amber-outline {
+	border-color: #f59e0b;
+	color: #f59e0b;
+}
+
+.btn-amber-outline:hover {
+	background-color: #f59e0b;
+	color: white;
+}
+
+.pagination .page-item.active .page-link {
+	background-color: #005461;
+	border-color: #005461;
+	color: white;
+	box-shadow: none;
+}
+
+.pagination .page-link {
+	color: #005461;
+	box-shadow: none;
+}
+
+.pagination .page-link:hover {
+	color: white;
+	background-color: #249e94;
+}
+
+.modal-header-teal {
+	background-color: #005461;
+	color: white;
+}
+
+.modal-header-teal .btn-close {
+	filter: invert(1);
+	box-shadow: none;
+}
+
+/* .toast-stack {
+	position: fixed;
+	bottom: 20px;
+	right: 20px;
+	z-index: 9999;
+} */
