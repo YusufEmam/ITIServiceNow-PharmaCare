@@ -1,5 +1,3 @@
-<link rel="stylesheet" href="css/admin panel/medicinesManagement.css">
-
 <section ng-controller="medicinesManagementController" class="container p-4">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
         <div>
@@ -9,38 +7,41 @@
         <button class="btn btn-teal btn-sm px-4" ng-click="openForm(null)">+ Add Medicine</button>
     </div>
 
+    <div class="alert alert-danger py-2 small" ng-if="error">{{error}}</div>
+
     <div class="d-flex gap-2 flex-wrap align-items-center mb-4">
         <input class="form-control form-control-sm" style="width:200px" ng-model="search" placeholder="🔍 Medicine" />
-        <select class="form-select form-select-sm" style="width:170px" ng-model="catFilter">
+        <select class="form-select form-select-sm" style="width:200px" ng-model="catFilter">
             <option value="">All Categories</option>
-            <option ng-repeat="c in categories">{{c}}</option>
+            <option ng-repeat="c in categories" value="{{c.id}}">{{c.name}}</option>
         </select>
-        <select class="form-select form-select-sm" style="width:160px" ng-model="deletedFilter">
-            <option value="">All Status</option>
+        <select class="form-select form-select-sm" style="width:120px" ng-model="deletedFilter">
+            <option value="">All Statuses</option>
             <option value="active">Active</option>
             <option value="deleted">Deleted</option>
         </select>
     </div>
 
-    <!-- Cards Grid -->
-    <div class="row g-3">
-        <div class="col-sm-6 col-lg-4" ng-repeat="m in filteredMeds() track by m.id">
+    <div class="text-center py-5" ng-if="loading">
+        <div class="spinner-border" style="color: #0c7779;" role="status"></div>
+        <div class="text-muted small mt-2">Loading medicines…</div>
+    </div>
+
+    <div class="row g-3" ng-if="!loading">
+        <div class="col-sm-6 col-lg-4" ng-repeat="m in pagedList() track by m.id">
             <div class="card med-card shadow" ng-class="{'med-card-deleted': m.is_deleted}">
 
-                <!-- Image -->
                 <div class="med-card-img-wrap">
                     <img ng-src="{{m.img_url || 'https://placehold.co/400x160/e8f5f4/0c7779?text=No+Image'}}"
                         alt="{{m.name}}" class="med-card-img" />
-                    <!-- Tag -->
                     <span class="med-tag-badge" ng-if="m.tag">{{m.tag}}</span>
-                    <!-- Soft-delete ribbon -->
                     <span class="med-deleted-ribbon" ng-if="m.is_deleted">Deleted</span>
                 </div>
 
                 <div class="card-body">
                     <div class="d-flex align-items-start justify-content-between mb-2">
                         <div class="fw-semibold" style="color: #005461">{{m.name}}</div>
-                        <span class="med-category-badge rounded-4 small">{{m.category}}</span>
+                        <span class="med-category-badge rounded-4 small">{{m.category_name}}</span>
                     </div>
 
                     <div class="text-muted small mb-3" style="min-height:36px">{{m.description}}</div>
@@ -70,7 +71,23 @@
         </div>
     </div>
 
-    <!-- MODAL: Add / Edit -->
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
+        <div class="text-muted small">
+            Showing {{pageStart()}}–{{pageEnd()}} of {{filteredMeds().length}}
+        </div>
+        <ul class="pagination mb-0">
+            <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                <button class="page-link rounded-2" ng-click="prevPage()">&#8592;</button>
+            </li>
+            <li class="page-item" ng-repeat="p in pages()" ng-class="{active: currentPage === p}">
+                <button class="page-link rounded-2" ng-click="goPage(p)">{{p}}</button>
+            </li>
+            <li class="page-item" ng-class="{disabled: currentPage === totalPages()}">
+                <button class="page-link rounded-2" ng-click="nextPage()">&#8594;</button>
+            </li>
+        </ul>
+    </div>
+
     <div class="modal fade" id="medFormModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -96,9 +113,9 @@
 
                         <div class="col-6">
                             <label class="form-label detail-label">Category *</label>
-                            <select class="form-select form-select-sm" ng-model="form.category">
+                            <select class="form-select form-select-sm" ng-model="form.category_id">
                                 <option value="">Select…</option>
-                                <option ng-repeat="c in categories">{{c}}</option>
+                                <option ng-repeat="c in categories" value="{{c.id}}">{{c.name}}</option>
                             </select>
                         </div>
 
@@ -145,7 +162,6 @@
         </div>
     </div>
 
-    <!-- MODAL: Confirm Soft Delete / Restore -->
     <div class="modal fade" id="medToggleModal" tabindex="-1">
         <div class="modal-dialog modal-sm">
             <div class="modal-content" ng-if="selectedMed">
@@ -171,5 +187,4 @@
             </div>
         </div>
     </div>
-
 </section>

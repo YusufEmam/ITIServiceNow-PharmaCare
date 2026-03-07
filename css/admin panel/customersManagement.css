@@ -37,16 +37,6 @@
 	color: white;
 }
 
-.badge-active {
-	background-color: #d1fae5;
-	color: #065f46;
-}
-
-.badge-inactive {
-	background-color: #fee2e2;
-	color: #991b1b;
-}
-
 .pagination .page-item.active .page-link {
 	background-color: #005461;
 	border-color: #005461;

@@ -1,14 +1,10 @@
-<link rel="stylesheet" href="css/admin panel/ordersManagement.css">
-
 <section ng-controller="ordersManagementController" class="container-fluid p-4">
-    <!-- Stats -->
     <div class="row g-3 mb-4">
-
         <div class="col-sm-4">
             <div class="card border-top-0 border-end-0 shadow rounded-3">
                 <div class="card-body">
                     <div class="text-muted small">Pending</div>
-                    <div class="fs-3 fw-bold" style="color: #0c7779">{{countStatus('Pending')}}</div>
+                    <div class="fs-3 fw-bold" style="color: #0c7779">{{countStatus('PENDING')}}</div>
                 </div>
             </div>
         </div>
@@ -17,7 +13,7 @@
             <div class="card border-top-0 border-end-0 shadow rounded-3">
                 <div class="card-body">
                     <div class="text-muted small">Out for Delivery</div>
-                    <div class="fs-3 fw-bold" style="color: #0c7779">{{countStatus('Out for Delivery')}}</div>
+                    <div class="fs-3 fw-bold" style="color: #0c7779">{{countStatus('OUT FOR DELIVERY')}}</div>
                 </div>
             </div>
         </div>
@@ -26,35 +22,40 @@
             <div class="card border-top-0 border-end-0 shadow rounded-3">
                 <div class="card-body">
                     <div class="text-muted small">Delivered</div>
-                    <div class="fs-3 fw-bold" style="color: #0c7779">{{countStatus('Delivered')}}</div>
+                    <div class="fs-3 fw-bold" style="color: #0c7779">{{countStatus('DELIVERED')}}</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Table -->
+    <div class="alert alert-danger py-2 small" ng-if="error">{{error}}</div>
+
     <div class="card border-0 shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2 px-3 py-3 text-white"
-            style="background-color:  #005461;">
+            style="background-color: #005461;">
             <div>
                 <span class="fw-semibold">All Orders</span>
                 <span class="ms-2 opacity-75 small" style="font-size:.8rem">({{filteredList().length}} records)</span>
             </div>
-
             <div class="d-flex gap-2 flex-wrap align-items-center">
                 <input class="form-control form-control-sm" style="width:200px" ng-model="search"
                     placeholder="🔍 Customer or Order ID" />
                 <select class="form-select form-select-sm" style="width:160px" ng-model="statusFilter">
                     <option value="">All Order Statuses</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Out for Delivery">Out for Delivery</option>
-                    <option value="Delivered">Delivered</option>
-                    <option value="Cancelled">Cancelled</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="OUT FOR DELIVERY">Out for Delivery</option>
+                    <option value="DELIVERED">Delivered</option>
+                    <option value="CANCELLED">Cancelled</option>
                 </select>
             </div>
         </div>
 
-        <div class="table-responsive">
+        <div class="text-center py-5" ng-if="loading">
+            <div class="spinner-border" style="color: #0c7779;" role="status"></div>
+            <div class="text-muted small mt-2">Loading orders…</div>
+        </div>
+
+        <div class="table-responsive" ng-if="!loading">
             <table class="table table-hover mb-0">
                 <thead class="tbl-head">
                     <tr class="text-center">
@@ -62,59 +63,63 @@
                         <th ng-click="sortBy('customer')">Customer {{si('customer')}}</th>
                         <th>Medicines</th>
                         <th ng-click="sortBy('date')">Date {{si('date')}}</th>
+                        <th ng-click="sortBy('total')">Total {{si('total')}}</th>
                         <th ng-click="sortBy('status')">Status {{si('status')}}</th>
                         <th>Change Status</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    <tr class="text-center" ng-repeat="o in pagedList() track by o.id">
+                    <tr class="text-center" ng-repeat="o in pagedList()">
                         <td>#{{o.id}}</td>
                         <td>{{o.customer}}</td>
                         <td>
-                            <span class="badge me-1 mb-1" style="background:rgba(36,158,148,.12);color:var(--c2)"
+                            <span class="badge me-1 mb-1" style="background-color:rgba(36,158,148,.12); color: #0C7779"
                                 ng-repeat="m in o.medicines track by $index">{{m}}</span>
                         </td>
                         <td>{{o.date}}</td>
+                        <td class="text-success fw-medium">${{o.total}}</td>
                         <td>
-                            <span class="badge rounded-pill px-3 py-1"
-                                ng-class="{'badge-pending': o.status === 'Pending','badge-delivery': o.status === 'Out for Delivery','badge-delivered': o.status === 'Delivered','badge-cancelled': o.status === 'Cancelled'}">
+                            <span class="badge rounded-pill px-3 py-1" ng-class="{
+                                    'badge-pending':   o.status === 'PENDING',
+                                    'badge-delivery':  o.status === 'OUT FOR DELIVERY',
+                                    'badge-delivered': o.status === 'DELIVERED',
+                                    'badge-cancelled': o.status === 'CANCELLED'
+                                }">
                                 {{o.status}}
                             </span>
                         </td>
                         <td>
-                            <span ng-if="o.status === 'Delivered' || o.status === 'Cancelled'">—</span>
-                            <div ng-if="o.status !== 'Delivered' && o.status !== 'Cancelled'"
+                            <span ng-if="o.status === 'DELIVERED' || o.status === 'CANCELLED'">—</span>
+                            <div ng-if="o.status !== 'DELIVERED' && o.status !== 'CANCELLED'"
                                 class="d-flex gap-1 justify-content-center">
                                 <button class="btn btn-sm btn-amber-outline btn-action rounded-2"
-                                    title="Mark Out for Delivery" ng-if="o.status === 'Pending'"
-                                    ng-click="setStatus(o,'Out for Delivery')">🚚</button>
+                                    title="Mark Out for Delivery" ng-if="o.status === 'PENDING'"
+                                    ng-click="setStatus(o, 'OUT FOR DELIVERY')">🚚</button>
                                 <button class="btn btn-sm btn-outline-success btn-action rounded-2"
-                                    title="Mark Delivered" ng-click="setStatus(o,'Delivered')">✅</button>
+                                    title="Mark Delivered" ng-click="setStatus(o, 'DELIVERED')">✅</button>
                                 <button class="btn btn-sm btn-outline-danger btn-action rounded-2" title="Cancel Order"
                                     ng-click="confirmCancel(o)">❌</button>
                             </div>
                         </td>
                     </tr>
-                    <tr ng-if="filteredList().length===0">
-                        <td colspan="6" class="text-center text-muted py-5">No orders found.</td>
+                    <tr ng-if="filteredList().length === 0">
+                        <td colspan="7" class="text-center text-muted py-5">No orders found.</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <div class="card-footer bg-white d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="card-footer bg-white d-flex align-items-center justify-content-between flex-wrap gap-2"
+            ng-if="!loading">
             <div class="text-muted small">Showing {{pageStart()}}–{{pageEnd()}} of {{filteredList().length}}</div>
-
-            <ul class="pagination">
+            <ul class="pagination mb-0">
                 <li class="page-item" ng-class="{disabled: currentPage === 1}">
                     <button class="page-link rounded-2" ng-click="prevPage()">&#8592;</button>
                 </li>
-
                 <li class="page-item" ng-repeat="p in pages()" ng-class="{active: currentPage === p}">
                     <button class="page-link rounded-2" ng-click="goPage(p)">{{p}}</button>
                 </li>
-
                 <li class="page-item" ng-class="{disabled: currentPage === totalPages()}">
                     <button class="page-link rounded-2" ng-click="nextPage()">&#8594;</button>
                 </li>
@@ -122,7 +127,6 @@
         </div>
     </div>
 
-    <!-- MODAL: Cancel Confirm -->
     <div class="modal fade" id="cancelOrderModal" tabindex="-1">
         <div class="modal-dialog modal-sm">
             <div class="modal-content" ng-if="selectedOrder">
@@ -143,14 +147,4 @@
             </div>
         </div>
     </div>
-
-    <!-- Toasts -->
-    <!-- <div class="toast-stack">
-        <div class="toast show align-items-center border-0 mb-2 text-white" ng-repeat="t in toasts track by $index"
-            ng-class="{'bg-success':t.type==='success','bg-danger':t.type==='danger'}">
-            <div class="d-flex">
-                <div class="toast-body">{{t.icon}} {{t.msg}}</div>
-            </div>
-        </div>
-    </div> -->
 </section>
