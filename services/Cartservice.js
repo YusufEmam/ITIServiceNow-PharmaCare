@@ -96,19 +96,20 @@ app.service("cartService", function ($http, ENV) {
 	};
 });
 
-    this.decrementStock = function (medicineId, quantity) {
-    // Supabase doesn't support relative updates via REST directly,
-    // so we fetch current stock first, then PATCH the new value
-    return $http.get(ENV.API_URL + "medicines?id=eq." + medicineId, {
-        headers: ENV.HEADER
-    }).then(function (res) {
-        var current = res.data[0].stock;
-        var newStock = Math.max(current - quantity, 0);
-        return $http.patch(
-            ENV.API_URL + "medicines?id=eq." + medicineId,
-            { stock: newStock },
-            { headers: ENV.HEADER }
-        );
-    });
+this.decrementStock = function (medicineId, quantity) {
+	// Supabase doesn't support relative updates via REST directly,
+	// so we fetch current stock first, then PATCH the new value
+	return $http
+		.get(ENV.API_URL + "medicines?id=eq." + medicineId, {
+			headers: ENV.HEADER,
+		})
+		.then(function (res) {
+			var current = res.data[0].stock;
+			var newStock = Math.max(current - quantity, 0);
+			return $http.patch(
+				ENV.API_URL + "medicines?id=eq." + medicineId,
+				{ stock: newStock },
+				{ headers: ENV.HEADER },
+			);
+		});
 };
-});
