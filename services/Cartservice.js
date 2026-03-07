@@ -1,0 +1,62 @@
+app.service("cartService", function ($http, ENV) {
+
+    // ── Cart Items ─────────────────────────────────────────────────────────
+
+    // Fetch all cart items for a user, joined with medicine details
+    this.getCartItems = function (userId) {
+        return $http.get(ENV.API_URL + "cart_items?user_id=eq." + userId + "&select=*,medicine:medicines(*)", {
+            headers: ENV.HEADER
+        });
+    };
+
+    // Add item or increment quantity (upsert)
+    this.addItem = function (userId, medicineId, quantity) {
+        return $http.post(ENV.API_URL + "cart_items", {
+            user_id:     userId,
+            medicine_id: medicineId,
+            quantity:    quantity || 1
+        }, {
+            headers: angular.extend({}, ENV.HEADER, {
+                Prefer: "resolution=merge-duplicates,return=representation"
+            })
+        });
+    };
+
+    // Update quantity for a specific cart row
+    this.updateQuantity = function (cartItemId, quantity) {
+        return $http.patch(ENV.API_URL + "cart_items?id=eq." + cartItemId,
+            { quantity: quantity },
+            { headers: ENV.HEADER }
+        );
+    };
+
+    // Remove one item from cart
+    this.removeItem = function (cartItemId) {
+        return $http.delete(ENV.API_URL + "cart_items?id=eq." + cartItemId, {
+            headers: ENV.HEADER
+        });
+    };
+
+    // Clear entire cart for a user (called after order placed)
+    this.clearCart = function (userId) {
+        return $http.delete(ENV.API_URL + "cart_items?user_id=eq." + userId, {
+            headers: ENV.HEADER
+        });
+    };
+
+    // ── Orders ─────────────────────────────────────────────────────────────
+
+    this.placeOrder = function (userId, totalPrice) {
+        return $http.post(ENV.API_URL + "orders", {
+            user_id:     userId,
+            total_price: totalPrice,
+            status:      "PENDING"
+        }, { headers: ENV.HEADER });
+    };
+
+    this.addOrderItems = function (orderItems) {
+        return $http.post(ENV.API_URL + "order_items", orderItems, {
+            headers: ENV.HEADER
+        });
+    };
+});
