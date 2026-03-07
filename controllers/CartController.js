@@ -157,13 +157,23 @@ app.controller("CartController", function ($scope, $location, cartService, userS
 
                 cartService.addOrderItems(orderItems).then(
                     function () {
-                        cartService.clearCart(user.id).then(function () {
-                            $scope.orderRef  = "ORD-" + order.id;
-                            $scope.cartItems = [];
+                    cartService.clearCart(user.id).then(function () {
+                        // Decrement stock for each ordered item
+                        var stockUpdates = $scope.cartItems.map(function (item) {
+                            return cartService.decrementStock(item.medicine_id, item.quantity);
+                        });
+
+                        Promise.all(stockUpdates).catch(function (err) {
+                            console.error("Stock update failed:", err);
+                            // Non-blocking — order still completes, admin can reconcile
+                        }).finally(function () {
+                            $scope.orderRef    = "ORD-" + order.id;
+                            $scope.cartItems   = [];
                             $scope.currentStep = 3;
                             $scope.placingOrder = false;
                             window.scrollTo({ top: 0, behavior: "smooth" });
                         });
+                    });
                     },
                     function (err) {
                         console.error("Order items failed:", err);

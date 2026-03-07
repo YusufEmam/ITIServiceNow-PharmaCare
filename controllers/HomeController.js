@@ -1,12 +1,4 @@
-angular.module("myApp").constant("ENV", {
-	API_URL: "https://lmqqwfgajkohdokznkrv.supabase.co/rest/v1/",
-	HEADER: {
-		'apikey': "sb_publishable_m7w68mmEib6q1VqCVlSJqQ_qDmi6ybQ",
-		'Authorization': "Bearer sb_publishable_m7w68mmEib6q1VqCVlSJqQ_qDmi6ybQ",
-		"Content-Type": "application/json",
-		'Prefer': "return=representation",
-	},
-});
+
 
 // Categories Service
 app.service("categoriesService", function ($http, ENV) {
@@ -24,7 +16,7 @@ app.service("categoriesService", function ($http, ENV) {
 });
 
 // Home Controller
-app.controller("HomeController", function ($scope, $sce, $http, ENV, categoriesService, productService) {
+app.controller("HomeController", function ($scope, $sce, $http, $location, ENV, categoriesService, productService, cartService, userService, toastrService) {
 
     // Get logged-in user from localStorage (set by authController on login)
     var stored = localStorage.getItem("activeUser");
@@ -150,4 +142,25 @@ app.controller("HomeController", function ($scope, $sce, $http, ENV, categoriesS
     $scope.viewProduct = function (productId) {
         window.location.href = "#!/product/" + productId;
     };
+
+    $scope.addToCart = function (product) {
+    if (!product || product.stock === 0) return;
+
+    var user = userService.activeUser;
+    if (!user) {
+        toastrService.info("Please log in to add items to your cart.");
+        $location.path("/auth");
+        return;
+    }
+
+    cartService.addItem(user.id, product.id, 1).then(
+        function () {
+            toastrService.success(product.name + " added to cart.");
+        },
+        function (err) {
+            console.error("Add to cart failed:", err);
+            toastrService.error("Failed to add item. Please try again.");
+        }
+    );
+};
 });
