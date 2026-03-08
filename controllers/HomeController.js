@@ -1,17 +1,3 @@
-app.service("categoriesService", function ($http, ENV) {
-	this.getCategories = function () {
-		return $http.get(ENV.API_URL + "categories", {
-			headers: ENV.HEADER,
-		});
-	};
-
-	this.getCategoryById = function (categoryId) {
-		return $http.get(ENV.API_URL + "categories?id=eq." + categoryId, {
-			headers: ENV.HEADER,
-		});
-	};
-});
-
 app.controller(
 	"HomeController",
 	function (
@@ -49,9 +35,9 @@ app.controller(
 			percent: 98,
 			label: "Customer satisfaction rating",
 			avatars: [
-				{ src: "images/avatar1.jpg", color: "#3BC1A8" },
-				{ src: "images/avatar2.jpg", color: "#249e94" },
-				{ src: "images/avatar3.jpg", color: "#0C7779" },
+				{  color: "#3BC1A8" },
+				{ color: "#249e94" },
+				{  color: "#0C7779" },
 			],
 		};
 
