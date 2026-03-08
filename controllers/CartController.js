@@ -154,6 +154,7 @@ app.controller(
 					cartService.addOrderItems(orderItems).then(
 						function () {
 							cartService.clearCart(user.id).then(function () {
+								    $scope.orderSnapshot = $scope.cartItems.slice();
                                 // Show invoice first
                                 $scope.orderRef = "ORD-" + order.id;
                                 $scope.cartItems = [];
@@ -187,8 +188,79 @@ app.controller(
 					$scope.placingOrder = false;
 				},
 			);
-		};
+		};init();
 
-		init();
+		$scope.printInvoice = function () {
+		var d = $scope.delivery;
+		var items = "";
+		var cartSnapshot = $scope.orderSnapshot || [];
+
+		cartSnapshot.forEach(function (item) {
+			items += "<tr>" +
+				"<td style='padding:8px 12px;border-bottom:1px solid #eee'>" + item.medicine.name + "</td>" +
+				"<td style='padding:8px 12px;border-bottom:1px solid #eee;text-align:center'>" + item.quantity + "</td>" +
+				"<td style='padding:8px 12px;border-bottom:1px solid #eee;text-align:right'>$" + (item.medicine.price).toFixed(2) + "</td>" +
+				"<td style='padding:8px 12px;border-bottom:1px solid #eee;text-align:right'>$" + (item.medicine.price * item.quantity).toFixed(2) + "</td>" +
+				"</tr>";
+		});
+
+		var win = window.open("", "_blank");
+		win.document.write(`
+			<html><head><title>Invoice - ` + $scope.orderRef + `</title>
+			<style>
+				body { font-family: sans-serif; padding: 40px; color: #1a1a1a; }
+				h1 { color: #0C7779; margin-bottom: 4px; }
+				.ref { font-size: 13px; color: #999; margin-bottom: 32px; }
+				.section { margin-bottom: 24px; }
+				.section-title { font-size: 11px; font-weight: 700; text-transform: uppercase;
+					letter-spacing: 1px; color: #0C7779; border-bottom: 2px solid #f0f0f0;
+					padding-bottom: 6px; margin-bottom: 12px; }
+				.row { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+				.label { color: #999; }
+				table { width: 100%; border-collapse: collapse; font-size: 14px; }
+				thead { background: #f8fafb; }
+				th { padding: 10px 12px; text-align: left; font-size: 11px;
+					text-transform: uppercase; letter-spacing: 0.5px; color: #999; }
+				th:last-child, th:nth-child(3), th:nth-child(2) { text-align: right; }
+				th:nth-child(2) { text-align: center; }
+				.total-row { display: flex; justify-content: space-between;
+					font-size: 18px; font-weight: 800; color: #0C7779;
+					border-top: 2px solid #eee; padding-top: 12px; margin-top: 8px; }
+				.footer { margin-top: 48px; text-align: center; font-size: 12px; color: #999; }
+			</style></head><body>
+			<h1>PharmaHouse</h1>
+			<div class="ref">` + $scope.orderRef + ` &nbsp;·&nbsp; ` + new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'}) + `</div>
+
+			<div class="section">
+				<div class="section-title">Delivery Details</div>
+				<div class="row"><span class="label">Name</span><span>` + d.firstName + ` ` + d.lastName + `</span></div>
+				<div class="row"><span class="label">Email</span><span>` + d.email + `</span></div>
+				<div class="row"><span class="label">Address</span><span>` + d.street + `, ` + d.city + `</span></div>
+				<div class="row"><span class="label">Method</span><span style="text-transform:capitalize">` + d.method + `</span></div>
+			</div>
+
+			<div class="section">
+				<div class="section-title">Order Items</div>
+				<table>
+					<thead><tr>
+						<th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th>
+					</tr></thead>
+					<tbody>` + items + `</tbody>
+				</table>
+			</div>
+
+			<div class="total-row">
+				<span>Total Charged</span>
+				<span>$` + $scope.getTotal().toFixed(2) + `</span>
+			</div>
+
+			<div class="footer">Thank you for shopping with PharmaHouse · All products are 100% authentic</div>
+			</body></html>
+		`);
+		win.document.close();
+		win.focus();
+		win.print();
+};
 	},
+
 );
