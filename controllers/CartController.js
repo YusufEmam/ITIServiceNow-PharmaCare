@@ -146,9 +146,7 @@ app.controller(
 							quantity: item.quantity,
 							unit_price: item.medicine.price,
 							subtotal: parseFloat(
-								(item.medicine.price * item.quantity).toFixed(
-									2,
-								),
+								(item.medicine.price * item.quantity).toFixed(2),
 							),
 						};
 					});
@@ -156,32 +154,11 @@ app.controller(
 					cartService.addOrderItems(orderItems).then(
 						function () {
 							cartService.clearCart(user.id).then(function () {
-								var stockUpdates = $scope.cartItems.map(
-									function (item) {
-										return cartService.decrementStock(
-											item.medicine_id,
-											item.quantity,
-										);
-									},
-								);
-
-								Promise.all(stockUpdates)
-									.catch(function (err) {
-										console.error(
-											"Stock update failed:",
-											err,
-										);
-									})
-									.finally(function () {
-										$scope.orderRef = "ORD-" + order.id;
-										$scope.cartItems = [];
-										$scope.currentStep = 3;
-										$scope.placingOrder = false;
-										window.scrollTo({
-											top: 0,
-											behavior: "smooth",
-										});
-									});
+								$scope.orderRef = "ORD-" + order.id;
+								$scope.cartItems = [];
+								$scope.currentStep = 3;
+								$scope.placingOrder = false;
+								window.scrollTo({ top: 0, behavior: "smooth" });
 							});
 						},
 						function (err) {
