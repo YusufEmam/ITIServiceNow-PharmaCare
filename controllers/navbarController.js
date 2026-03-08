@@ -1,6 +1,6 @@
 app.controller(
 	"navbarController",
-	function ($scope, $location, $rootScope, userService) {
+	function ($scope, $location, $rootScope, userService, cartService) {
 		$scope.menuOpen = false;
 		$scope.isActive = function (path) {
 			return $location.path() === path;
@@ -25,20 +25,32 @@ app.controller(
 				$scope.activeUser = newVal;
 			},
 		);
-		    $scope.cartCount = 0;
+		$scope.cartCount = 0;
 
-	function loadCartCount(user) {
-			if (!user) { $scope.cartCount = 0; return; }
+		function loadCartCount(user) {
+			if (!user) {
+				$scope.cartCount = 0;
+				return;
+			}
 			cartService.getCartItems(user.id).then(function (res) {
-				$scope.cartCount = res.data.reduce(function (s, i) { return s + i.quantity; }, 0);
+				$scope.cartCount = res.data.reduce(function (s, i) {
+					return s + i.quantity;
+				}, 0);
 			});
 		}
 
-		$scope.$watch(function () { return $rootScope.activeUser; }, function (newVal) {
-			$scope.activeUser = newVal;
-			loadCartCount(newVal);
-		});
+		$scope.$watch(
+			function () {
+				return $rootScope.activeUser;
+			},
+			function (newVal) {
+				$scope.activeUser = newVal;
+				loadCartCount(newVal);
+			},
+		);
 
-		$scope.$on("$routeChangeSuccess", function () { loadCartCount($scope.activeUser); });
+		$scope.$on("$routeChangeSuccess", function () {
+			loadCartCount($scope.activeUser);
+		});
 	},
 );

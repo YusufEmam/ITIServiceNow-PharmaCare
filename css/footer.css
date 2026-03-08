@@ -24,7 +24,6 @@
 	gap: 40px;
 }
 
-/* ── Brand ── */
 .footer-logo {
 	display: flex;
 	align-items: center;
@@ -57,7 +56,6 @@
 	line-height: 1.6;
 }
 
-/* ── Columns ── */
 .footer-heading {
 	font-size: 13px;
 	font-weight: 700;
@@ -93,7 +91,6 @@
 	padding-left: 4px;
 }
 
-/* ── Bottom Bar ── */
 .footer-bottom {
 	border-top: 1px solid rgba(255, 251, 222, 0.12);
 	text-align: center;
@@ -106,7 +103,6 @@
 	color: var(--teal-pale);
 }
 
-/* ── Responsive ── */
 @media (max-width: 768px) {
 	.footer-main {
 		grid-template-columns: 1fr 1fr;

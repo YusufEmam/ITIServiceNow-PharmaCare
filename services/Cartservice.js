@@ -1,6 +1,4 @@
 app.service("cartService", function ($http, ENV) {
-	// ── Cart Items ─────────────────────────────────────────────────────────
-	// Fetch all cart items for a user, joined with medicine details
 	this.getCartItems = function (userId) {
 		return $http.get(
 			ENV.API_URL +
@@ -13,7 +11,6 @@ app.service("cartService", function ($http, ENV) {
 		);
 	};
 
-	// Add item or increment quantity (upsert)
 	this.addItem = function (userId, medicineId, quantity) {
 		return $http.post(
 			ENV.API_URL + "cart_items",
@@ -30,7 +27,6 @@ app.service("cartService", function ($http, ENV) {
 		);
 	};
 
-	// Update quantity for a specific cart row
 	this.updateQuantity = function (cartItemId, quantity) {
 		return $http.patch(
 			ENV.API_URL + "cart_items?id=eq." + cartItemId,
@@ -39,21 +35,17 @@ app.service("cartService", function ($http, ENV) {
 		);
 	};
 
-	// Remove one item from cart
 	this.removeItem = function (cartItemId) {
 		return $http.delete(ENV.API_URL + "cart_items?id=eq." + cartItemId, {
 			headers: ENV.HEADER,
 		});
 	};
 
-	// Clear entire cart for a user (called after order placed)
 	this.clearCart = function (userId) {
 		return $http.delete(ENV.API_URL + "cart_items?user_id=eq." + userId, {
 			headers: ENV.HEADER,
 		});
 	};
-
-	// ── Orders ─────────────────────────────────────────────────────────────
 
 	this.placeOrder = function (userId, totalPrice) {
 		return $http.post(
@@ -97,8 +89,6 @@ app.service("cartService", function ($http, ENV) {
 });
 
 this.decrementStock = function (medicineId, quantity) {
-	// Supabase doesn't support relative updates via REST directly,
-	// so we fetch current stock first, then PATCH the new value
 	return $http
 		.get(ENV.API_URL + "medicines?id=eq." + medicineId, {
 			headers: ENV.HEADER,

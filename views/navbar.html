@@ -1,6 +1,5 @@
 <nav class="pharma-navbar" ng-controller="navbarController">
     <div class="navbar-container">
-
         <a ng-if="!activeUser || activeUser.role != 'ADMIN'" href="#!/" class="navbar-logo">
             <span class="logo-icon">
                 <i class="bi bi-capsule-pill"></i>
@@ -19,7 +18,6 @@
             <li><a href="#!/" ng-class="{ active: isActive('/') }">Home</a></li>
             <li><a href="#!/about" ng-class="{ active: isActive('/about') }">About us</a></li>
             <li><a href="#!/products" ng-class="{ active: isActive('/products') }">Products</a></li>
-            <li><a href="#!/locations" ng-class="{ active: isActive('/locations') }">Locations</a></li>
             <li><a href="#!/contact" ng-class="{ active: isActive('/contact') }">Contact us</a></li>
         </ul>
 
@@ -53,7 +51,6 @@
         <li><a href="#!/" ng-class="{ active: isActive('/') }" ng-click="closeMenu()">Home</a></li>
         <li><a href="#!/about" ng-class="{ active: isActive('/about') }" ng-click="closeMenu()">About us</a></li>
         <li><a href="#!/products" ng-class="{ active: isActive('/products') }" ng-click="closeMenu()">Products</a></li>
-        <li><a href="#!/locations" ng-class="{ active: isActive('/locations') }" ng-click="closeMenu()">Locations</a></li>
         <li><a href="#!/contact" ng-click="closeMenu()">Contact us</a></li>
         <li><a href="#!/auth" ng-class="{ active: isActive('/auth') }" ng-click="closeMenu()">Login/Register</a></li>
     </ul>
@@ -62,16 +59,18 @@
         <li><a href="#!/" ng-class="{ active: isActive('/') }" ng-click="closeMenu()">Home</a></li>
         <li><a href="#!/about" ng-class="{ active: isActive('/about') }" ng-click="closeMenu()">About us</a></li>
         <li><a href="#!/products" ng-class="{ active: isActive('/products') }" ng-click="closeMenu()">Products</a></li>
-        <li><a href="#!/locations" ng-class="{ active: isActive('/locations') }" ng-click="closeMenu()">Locations</a></li>
         <li><a href="#!/contact" ng-click="closeMenu()">Contact us</a></li>
         <li><a href="#!/" ng-class="{ active: isActive('/auth') }" ng-click="logout()">Logout</a></li>
     </ul>
 
     <ul ng-if="activeUser && activeUser.role == 'ADMIN'" class="navbar-mobile-menu" ng-class="{ open: menuOpen }">
         <li><a href="#!/admin/" ng-class="{ active: isActive('/admin/') }" ng-click="closeMenu()">Home</a></li>
-        <li><a href="#!/admin/customers" ng-class="{ active: isActive('/admin/customers') }" ng-click="closeMenu()">Customers</a></li>
-        <li><a href="#!/admin/orders" ng-class="{ active: isActive('/admin/orders') }" ng-click="closeMenu()">Orders</a></li>
-        <li><a href="#!/admin/medicines" ng-class="{ active: isActive('/admin/medicines') }" ng-click="closeMenu()">Medicines</a></li>
+        <li><a href="#!/admin/customers" ng-class="{ active: isActive('/admin/customers') }"
+                ng-click="closeMenu()">Customers</a></li>
+        <li><a href="#!/admin/orders" ng-class="{ active: isActive('/admin/orders') }" ng-click="closeMenu()">Orders</a>
+        </li>
+        <li><a href="#!/admin/medicines" ng-class="{ active: isActive('/admin/medicines') }"
+                ng-click="closeMenu()">Medicines</a></li>
         <li><a href="#!/" ng-class="{ active: isActive('/auth') }" ng-click="logout()">Logout</a></li>
     </ul>
 </nav>
