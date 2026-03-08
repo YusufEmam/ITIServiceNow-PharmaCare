@@ -154,12 +154,21 @@ app.controller(
 					cartService.addOrderItems(orderItems).then(
 						function () {
 							cartService.clearCart(user.id).then(function () {
-								$scope.orderRef = "ORD-" + order.id;
-								$scope.cartItems = [];
-								$scope.currentStep = 3;
-								$scope.placingOrder = false;
-								window.scrollTo({ top: 0, behavior: "smooth" });
-							});
+                                // Show invoice first
+                                $scope.orderRef = "ORD-" + order.id;
+                                $scope.cartItems = [];
+                                $scope.currentStep = 3;
+                                $scope.placingOrder = false;
+                                window.scrollTo({ top: 0, behavior: "smooth" });
+
+                                // decrement stock in the background (non-blocking)
+                                orderItems.forEach(function (item) {
+                                    cartService.decrementStock(item.medicine_id, item.quantity)
+                                        .catch(function (err) {
+                                            console.error("Stock decrement failed for medicine " + item.medicine_id, err);
+                                        });
+                                });
+                            });
 						},
 						function (err) {
 							console.error("Order items failed:", err);
