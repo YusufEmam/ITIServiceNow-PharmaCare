@@ -34,7 +34,8 @@ app.controller(
 					let user = users.find(
 						(u) =>
 							u.email.toLowerCase() ==
-							$scope.loginData.email.toLowerCase(),
+								$scope.loginData.email.toLowerCase() &&
+							u.is_deleted == false,
 					);
 
 					if (!user) {
