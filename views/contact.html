@@ -69,16 +69,6 @@
                     <div>
                         <h3 class="fs-6 fw-bold mb-1">Follow Along</h3>
                         <p class="small text-secondary mb-2">Stay connected for tips, deals &amp; more</p>
-                        <div class="d-flex gap-2">
-                            <a class="social-btn bg-light border rounded-circle d-inline-flex align-items-center justify-content-center text-decoration-none"
-                                style="width:36px;height:36px" href="#" title="Instagram">📸</a>
-                            <a class="social-btn bg-light border rounded-circle d-inline-flex align-items-center justify-content-center text-decoration-none"
-                                style="width:36px;height:36px" href="#" title="Facebook">📘</a>
-                            <a class="social-btn bg-light border rounded-circle d-inline-flex align-items-center justify-content-center text-decoration-none"
-                                style="width:36px;height:36px" href="#" title="Twitter">🐦</a>
-                            <a class="social-btn bg-light border rounded-circle d-inline-flex align-items-center justify-content-center text-decoration-none"
-                                style="width:36px;height:36px" href="#" title="TikTok">🎵</a>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -88,70 +78,33 @@
                     <h2 class="fw-bold mb-1">Send Us a Message</h2>
                     <p class="text-secondary mb-4">We typically respond within a few hours during business hours.</p>
                     <form action="#" method="POST">
-                        <div class="mb-4">
-                            <label class="form-label fw-bold small mb-2">What's this about?</label>
-                            <div class="d-flex flex-wrap gap-2 mb-3">
-                                <span class="topic-pill badge bg-light text-secondary fw-semibold px-3 py-2">General
-                                    Inquiry</span>
-                                <span class="topic-pill badge bg-light text-secondary fw-semibold px-3 py-2">Order
-                                    Support</span>
-                                <span class="topic-pill badge bg-light text-secondary fw-semibold px-3 py-2">Product
-                                    Question</span>
-                                <span
-                                    class="topic-pill badge bg-light text-secondary fw-semibold px-3 py-2">Returns</span>
-                                <span
-                                    class="topic-pill badge bg-light text-secondary fw-semibold px-3 py-2">Wholesale</span>
-                                <span
-                                    class="topic-pill badge bg-light text-secondary fw-semibold px-3 py-2">Other</span>
-                            </div>
-                            <select name="topic" class="form-select form-select-sm" aria-label="Topic">
-                                <option value="general" selected>General Inquiry</option>
-                                <option value="order">Order Support</option>
-                                <option value="product">Product Question</option>
-                                <option value="return">Returns</option>
-                                <option value="wholesale">Wholesale</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
-
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
                                 <label for="fname" class="form-label fw-bold small">First Name</label>
-                                <input type="text" class="form-control bg-light" id="fname" name="first_name"
-                                    placeholder="Jane" required>
+                                <input type="text" class="form-control bg-light" id="fname" name="first_name" required>
                             </div>
                             <div class="col-sm-6">
                                 <label for="lname" class="form-label fw-bold small">Last Name</label>
-                                <input type="text" class="form-control bg-light" id="lname" name="last_name"
-                                    placeholder="Smith" required>
+                                <input type="text" class="form-control bg-light" id="lname" name="last_name" required>
                             </div>
                         </div>
 
                         <div class="row g-3 mb-3">
                             <div class="col-sm-6">
                                 <label for="email" class="form-label fw-bold small">Email Address</label>
-                                <input type="email" class="form-control bg-light" id="email" name="email"
-                                    placeholder="jane@example.com" required>
+                                <input type="email" class="form-control bg-light" id="email" name="email" required>
                             </div>
                             <div class="col-sm-6">
                                 <label for="phone" class="form-label fw-bold small">Phone <span
                                         class="fw-normal text-muted">(optional)</span></label>
-                                <input type="tel" class="form-control bg-light" id="phone" name="phone"
-                                    placeholder="+1 (555) 000-0000">
+                                <input type="tel" class="form-control bg-light" id="phone" name="phone">
                             </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="order-no" class="form-label fw-bold small">Order Number <span
-                                    class="fw-normal text-muted">(if applicable)</span></label>
-                            <input type="text" class="form-control bg-light" id="order-no" name="order_number"
-                                placeholder="e.g. WE-20240312-001">
                         </div>
 
                         <div class="mb-4">
                             <label for="message" class="form-label fw-bold small">Your Message</label>
                             <textarea class="form-control bg-light" id="message" name="message" rows="5"
-                                placeholder="Tell us how we can help…" required></textarea>
+                                required></textarea>
                         </div>
 
                         <button type="submit"

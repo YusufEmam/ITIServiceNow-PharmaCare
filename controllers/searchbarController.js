@@ -1,11 +1,8 @@
 app.controller("searchbarController", function ($scope) {
-
-    // Get logged-in user from localStorage
     var stored = localStorage.getItem("activeUser");
     var user = stored ? JSON.parse(stored) : null;
 
     if (user) {
-        // Build initials from name e.g. "Jacob Jones" -> "JJ"
         var nameParts = user.name.trim().split(" ");
         user.initials = nameParts.map(function (n) { return n[0].toUpperCase(); }).join("").slice(0, 2);
         $scope.currentUser = user;
@@ -13,10 +10,8 @@ app.controller("searchbarController", function ($scope) {
         $scope.currentUser = null;
     }
 
-    // Delivery city
     $scope.deliveryCity = "Cairo";
 
-    // Category dropdown
     $scope.categories = [
         "All Categories",
         "Vitamins & Supplements",
@@ -39,7 +34,6 @@ app.controller("searchbarController", function ($scope) {
         $scope.dropdownOpen = false;
     };
 
-    // Close dropdown when clicking outside
     document.addEventListener("click", function () {
         $scope.$apply(function () {
             $scope.dropdownOpen = false;

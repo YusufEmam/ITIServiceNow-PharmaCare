@@ -29,7 +29,6 @@
 	gap: 28px;
 }
 
-/* ── Logo ── */
 .navbar-logo {
 	display: flex;
 	align-items: center;
@@ -57,7 +56,6 @@
 	letter-spacing: -0.2px;
 }
 
-/* ── Desktop Nav Links ── */
 .navbar-links {
 	display: flex;
 	align-items: center;
@@ -92,7 +90,6 @@
 	background: var(--teal-dark);
 }
 
-/* ── Contact Button ── */
 .navbar-contact-btn {
 	flex-shrink: 0;
 	padding: 9px 22px;
@@ -113,7 +110,6 @@
 	transform: translateY(-1px);
 }
 
-/* ── Hamburger ── */
 .navbar-hamburger {
 	display: none;
 	flex-direction: column;
@@ -144,7 +140,6 @@
 	transform-origin: center;
 }
 
-/* Animate bars into X when open */
 .navbar-hamburger .bar:nth-child(1).open {
 	transform: translateY(7.5px) rotate(45deg);
 }
@@ -156,7 +151,6 @@
 	transform: translateY(-7.5px) rotate(-45deg);
 }
 
-/* ── Mobile Menu ── */
 .navbar-mobile-menu {
 	display: none;
 	list-style: none;
@@ -199,61 +193,59 @@
 }
 
 .navbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
 }
 
-/* Cart icon button */
 .navbar-cart {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    color: var(--text-dark);
-    text-decoration: none;
-    font-size: 20px;
-    transition: background 0.2s ease, color 0.2s ease;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	color: var(--text-dark);
+	text-decoration: none;
+	font-size: 20px;
+	transition:
+		background 0.2s ease,
+		color 0.2s ease;
 }
 
 .navbar-cart:hover,
 .navbar-cart.active {
-    background: rgba(12, 119, 121, 0.08);
-    color: var(--primary);
+	background: rgba(12, 119, 121, 0.08);
+	color: var(--primary);
 }
 
-/* Badge bubble */
 .cart-badge {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border-radius: 9px;
-    background: var(--accent);
-    color: white;
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 18px;
-    text-align: center;
-    pointer-events: none;
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 4px;
+	border-radius: 9px;
+	background: var(--accent);
+	color: white;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 18px;
+	text-align: center;
+	pointer-events: none;
 }
 
-/* Mobile cart badge (inline next to text) */
 .cart-badge--mobile {
-    position: static;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: 8px;
-    vertical-align: middle;
+	position: static;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-left: 8px;
+	vertical-align: middle;
 }
 
-/* ── Responsive ── */
 @media (max-width: 768px) {
 	.navbar-links,
 	.navbar-contact-btn {
