@@ -1,0 +1,261 @@
+/* ══════════════════════════════════════
+   Profile Page
+══════════════════════════════════════ */
+
+#profile-header {
+    background: linear-gradient(135deg, #0C7779 0%, #005461 100%);
+}
+
+.profile-back-link {
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 0.2s;
+}
+.profile-back-link:hover { color: #fff; }
+
+/* ── Avatar ── */
+.profile-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.4);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 1px;
+}
+
+/* ── Cards ── */
+.profile-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.profile-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--primary);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--bg-light);
+}
+
+/* ── Info rows ── */
+.profile-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--bg-light);
+    font-size: 14px;
+    gap: 12px;
+}
+.profile-info-label { color: var(--text-muted); font-weight: 500; flex-shrink: 0; }
+.profile-info-value { font-weight: 600; color: var(--text-dark); text-align: right; word-break: break-word; }
+
+/* ── Stat rows ── */
+.profile-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    font-size: 14px;
+}
+.profile-stat-val { font-weight: 700; color: var(--text-dark); }
+
+/* ══════════════════════════════════════
+   Orders List
+══════════════════════════════════════ */
+.profile-orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.profile-order-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Order Header */
+.profile-order-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg-light);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.profile-order-ref {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: 0.5px;
+}
+
+/* Status badges */
+.profile-status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.pstatus-pending   { background: #fff8e1; color: #f57c00; }
+.pstatus-delivery  { background: #e3f2fd; color: #1565c0; }
+.pstatus-delivered { background: #e8f5e9; color: #2e7d32; }
+.pstatus-cancelled { background: #fce4ec; color: #c62828; }
+
+/* ══════════════════════════════════════
+   Status Tracker
+══════════════════════════════════════ */
+.order-tracker {
+    display: flex;
+    align-items: center;
+    padding: 16px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+}
+
+.tracker-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.tracker-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #d0d0d0;
+    background: #fff;
+    transition: all 0.25s ease;
+}
+
+.tracker-step.tracker-active .tracker-dot {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(12,119,121,0.15);
+}
+
+.tracker-step.tracker-done .tracker-dot {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.tracker-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #aaa;
+    text-align: center;
+    white-space: nowrap;
+}
+.tracker-step.tracker-active .tracker-label,
+.tracker-step.tracker-done   .tracker-label { color: var(--primary); }
+
+.tracker-line {
+    flex: 1;
+    height: 2px;
+    background: #e0e0e0;
+    margin: 0 6px;
+    margin-bottom: 18px;
+    transition: background 0.25s ease;
+}
+.tracker-line-done { background: var(--primary); }
+
+/* ══════════════════════════════════════
+   Order Items
+══════════════════════════════════════ */
+.profile-order-items { padding: 4px 16px; }
+
+.profile-order-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--bg-light);
+}
+.profile-order-item:last-child { border-bottom: none; }
+
+.profile-order-item img {
+    width: 48px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--bg-light);
+    flex-shrink: 0;
+}
+
+.profile-order-item-info { flex: 1; min-width: 0; }
+
+.profile-order-item-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-order-item-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+/* Order Footer */
+.profile-order-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--bg-light);
+    border-top: 1px solid var(--border);
+}
+
+.profile-order-total {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+/* Button */
+.profile-btn-primary {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    border-radius: 10px;
+    border: none;
+    text-decoration: none;
+    transition: background 0.2s;
+    display: inline-block;
+}
+.profile-btn-primary:hover { background: var(--primary-dark); color: #fff; }
+
+/* ── Responsive ── */
+@media (max-width: 576px) {
+    .order-tracker { padding: 12px 10px; overflow-x: auto; }
+    .tracker-label { font-size: 9px; }
+    .profile-order-header { flex-direction: column; align-items: flex-start; }
+    .profile-avatar { width: 48px; height: 48px; font-size: 16px; }
+}

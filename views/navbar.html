@@ -30,6 +30,12 @@
             <li><a href="#!/admin/medicines" ng-class="{ active: isActive('/admin/medicines') }">💊 Medicines</a></li>
         </ul>
 
+        <a ng-if="activeUser && activeUser.role != 'ADMIN'" href="#!/profile"
+            title="My Profile"
+            style="position:relative; color:var(--cream); font-size:20px; margin-right:4px;">
+            <i class="bi bi-person-circle"></i>
+        </a>
+
         <a ng-if="activeUser && activeUser.role != 'ADMIN'" href="#!/cart"
             style="position:relative; color:var(--cream); font-size:20px; margin-right:8px;">
             <i class="bi bi-cart3"></i>
@@ -49,6 +55,7 @@
 
     </div>
 
+    <!-- Mobile: Guest -->
     <ul ng-if="!activeUser" class="navbar-mobile-menu" ng-class="{ open: menuOpen }">
         <li><a href="#!/" ng-class="{ active: isActive('/') }" ng-click="closeMenu()">Home</a></li>
         <li><a href="#!/about" ng-class="{ active: isActive('/about') }" ng-click="closeMenu()">About us</a></li>
@@ -62,7 +69,8 @@
         <li><a href="#!/about" ng-class="{ active: isActive('/about') }" ng-click="closeMenu()">About us</a></li>
         <li><a href="#!/products" ng-class="{ active: isActive('/products') }" ng-click="closeMenu()">Products</a></li>
         <li><a href="#!/contact" ng-click="closeMenu()">Contact us</a></li>
-        <li><a href="#!/" ng-class="{ active: isActive('/auth') }" ng-click="logout()">Logout</a></li>
+        <li><a href="#!/profile" ng-class="{ active: isActive('/profile') }" ng-click="closeMenu()">My Profile</a></li>
+        <li><a href="#!/" ng-click="logout()">Logout</a></li>
     </ul>
 
     <ul ng-if="activeUser && activeUser.role == 'ADMIN'" class="navbar-mobile-menu" ng-class="{ open: menuOpen }">

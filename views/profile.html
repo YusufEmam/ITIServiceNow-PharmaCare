@@ -1,0 +1,212 @@
+<div ng-controller="profileController">
+
+    <!-- Header -->
+    <div id="profile-header" class="py-4 px-3">
+        <div class="container-xl d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <div class="d-flex align-items-center gap-3">
+                <div class="profile-avatar">{{ getInitials() }}</div>
+                <div>
+                    <h1 class="fw-bold text-white mb-0">{{ user.name }}</h1>
+                    <p class="mb-0 text-white-50 small">Member since {{ memberSince }}</p>
+                </div>
+            </div>
+            <a href="#!/" class="profile-back-link">← Back to Home</a>
+        </div>
+    </div>
+
+    <div class="container-xl px-3 py-4" style="min-height:60vh;">
+        <div class="row g-4">
+
+            <!-- LEFT SIDEBAR -->
+            <div class="col-lg-4">
+
+                <!-- Account Info -->
+                <div class="profile-card mb-4">
+                    <h6 class="profile-section-title">Account Info</h6>
+                    <div class="profile-info-row">
+                        <span class="profile-info-label"><i class="bi bi-person me-2"></i>Name</span>
+                        <span class="profile-info-value">{{ user.name }}</span>
+                    </div>
+                    <div class="profile-info-row">
+                        <span class="profile-info-label"><i class="bi bi-envelope me-2"></i>Email</span>
+                        <span class="profile-info-value" style="font-size:13px;">{{ user.email }}</span>
+                    </div>
+                    <div class="profile-info-row">
+                        <span class="profile-info-label"><i class="bi bi-shield-check me-2"></i>Role</span>
+                        <span class="profile-info-value text-capitalize">{{ user.role | lowercase }}</span>
+                    </div>
+                    <div class="profile-info-row" style="border-bottom:none;">
+                        <span class="profile-info-label"><i class="bi bi-calendar3 me-2"></i>Joined</span>
+                        <span class="profile-info-value">{{ memberSince }}</span>
+                    </div>
+                </div>
+
+                <!-- Order Stats -->
+                <div class="profile-card">
+                    <h6 class="profile-section-title">Order Stats</h6>
+
+                    <div ng-if="ordersLoading" class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm" style="color:var(--primary)"></div>
+                    </div>
+
+                    <div ng-if="!ordersLoading">
+                        <div class="profile-stat-row">
+                            <span class="profile-info-label">Total Orders</span>
+                            <span class="profile-stat-val">{{ orders.length }}</span>
+                        </div>
+                        <div class="profile-stat-row">
+                            <span class="profile-info-label">Delivered</span>
+                            <span class="profile-stat-val" style="color:#2e7d32;">{{ countByStatus('DELIVERED') }}</span>
+                        </div>
+                        <div class="profile-stat-row">
+                            <span class="profile-info-label">Pending</span>
+                            <span class="profile-stat-val" style="color:#f57c00;">{{ countByStatus('PENDING') }}</span>
+                        </div>
+                        <div class="profile-stat-row">
+                            <span class="profile-info-label">Out for Delivery</span>
+                            <span class="profile-stat-val" style="color:#1565c0;">{{ countByStatus('OUT FOR DELIVERY') }}</span>
+                        </div>
+                        <div class="profile-stat-row">
+                            <span class="profile-info-label">Cancelled</span>
+                            <span class="profile-stat-val" style="color:#c62828;">{{ countByStatus('CANCELLED') }}</span>
+                        </div>
+                        <hr class="my-3">
+                        <div class="profile-stat-row">
+                            <span class="profile-info-label fw-bold">Total Spent</span>
+                            <span class="profile-stat-val fw-bold" style="color:var(--primary); font-size:16px;">
+                                ${{ getTotalSpent() | number:2 }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Orders -->
+            <div class="col-lg-8">
+                <div class="profile-card">
+
+                    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+                        <h6 class="profile-section-title mb-0">Order History</h6>
+                        <select class="form-select form-select-sm w-auto" ng-model="statusFilter">
+                            <option value="">All Orders</option>
+                            <option value="PENDING">⏳ Pending</option>
+                            <option value="OUT FOR DELIVERY">🚚 Out for Delivery</option>
+                            <option value="DELIVERED">✅ Delivered</option>
+                            <option value="CANCELLED">❌ Cancelled</option>
+                        </select>
+                    </div>
+
+                    <!-- Loading -->
+                    <div class="text-center py-5" ng-if="ordersLoading">
+                        <div class="spinner-border mb-2" role="status" style="color:var(--primary)"></div>
+                        <p class="text-muted small mb-0">Loading your orders...</p>
+                    </div>
+
+                    <!-- Error -->
+                    <div class="text-center py-5" ng-if="!ordersLoading && ordersError">
+                        <div class="fs-2 mb-2">⚠️</div>
+                        <p class="text-danger small">{{ ordersError }}</p>
+                    </div>
+
+                    <!-- Empty -->
+                    <div class="text-center py-5"
+                        ng-if="!ordersLoading && !ordersError && getFilteredOrders().length === 0">
+                        <div class="fs-2 mb-2">📦</div>
+                        <p class="fw-bold mb-1">No orders found</p>
+                        <p class="text-muted small mb-3" ng-if="statusFilter">No {{ statusFilter | lowercase }} orders yet</p>
+                        <p class="text-muted small mb-3" ng-if="!statusFilter">You haven't placed any orders yet</p>
+                        <a href="#!/products" class="btn profile-btn-primary btn-sm px-4">Start Shopping</a>
+                    </div>
+
+                    <!-- Orders List -->
+                    <div class="profile-orders-list"
+                        ng-if="!ordersLoading && !ordersError && getFilteredOrders().length > 0">
+                        <div class="profile-order-card" ng-repeat="order in getFilteredOrders()">
+
+                            <!-- Order Header -->
+                            <div class="profile-order-header">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="profile-order-ref">ORD-{{ order.id }}</span>
+                                    <span class="text-muted" style="font-size:12px;">
+                                        {{ order.created_at | date:'MMM d, y · h:mm a' }}
+                                    </span>
+                                </div>
+                                <span class="profile-status-badge" ng-class="{
+                                    'pstatus-pending':   order.status === 'PENDING',
+                                    'pstatus-delivery':  order.status === 'OUT FOR DELIVERY',
+                                    'pstatus-delivered': order.status === 'DELIVERED',
+                                    'pstatus-cancelled': order.status === 'CANCELLED'
+                                }">
+                                    <span ng-if="order.status === 'PENDING'">⏳ Pending</span>
+                                    <span ng-if="order.status === 'OUT FOR DELIVERY'">🚚 Out for Delivery</span>
+                                    <span ng-if="order.status === 'DELIVERED'">✅ Delivered</span>
+                                    <span ng-if="order.status === 'CANCELLED'">❌ Cancelled</span>
+                                </span>
+                            </div>
+
+                            <!-- Status Tracker -->
+                            <div class="order-tracker" ng-if="order.status !== 'CANCELLED'">
+                                <div class="tracker-step" ng-class="{
+                                    'tracker-done':   isStepDone(order.status, 'PENDING'),
+                                    'tracker-active': order.status === 'PENDING'
+                                }">
+                                    <div class="tracker-dot"></div>
+                                    <span class="tracker-label">Order Placed</span>
+                                </div>
+                                <div class="tracker-line"
+                                    ng-class="{ 'tracker-line-done': isStepDone(order.status, 'PENDING') }"></div>
+                                <div class="tracker-step" ng-class="{
+                                    'tracker-done':   isStepDone(order.status, 'OUT FOR DELIVERY'),
+                                    'tracker-active': order.status === 'OUT FOR DELIVERY'
+                                }">
+                                    <div class="tracker-dot"></div>
+                                    <span class="tracker-label">Out for Delivery</span>
+                                </div>
+                                <div class="tracker-line"
+                                    ng-class="{ 'tracker-line-done': isStepDone(order.status, 'OUT FOR DELIVERY') }">
+                                </div>
+                                <div class="tracker-step" ng-class="{
+                                    'tracker-done':   order.status === 'DELIVERED',
+                                    'tracker-active': order.status === 'DELIVERED'
+                                }">
+                                    <div class="tracker-dot"></div>
+                                    <span class="tracker-label">Delivered</span>
+                                </div>
+                            </div>
+
+                            <!-- Items -->
+                            <div class="profile-order-items">
+                                <div class="profile-order-item" ng-repeat="item in order.order_items">
+                                    <img ng-src="{{ item.medicine.img_url }}" alt="{{ item.medicine.name }}"
+                                        onerror="this.src='images/placeholder.jpg'" />
+                                    <div class="profile-order-item-info">
+                                        <p class="profile-order-item-name">{{ item.medicine.name }}</p>
+                                        <p class="text-muted small mb-0">
+                                            Qty {{ item.quantity }} × ${{ item.unit_price | number:2 }}
+                                        </p>
+                                    </div>
+                                    <span class="profile-order-item-price">${{ item.subtotal | number:2 }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="profile-order-footer">
+                                <span class="text-muted small">
+                                    {{ order.order_items.length }} item{{ order.order_items.length !== 1 ? 's' : '' }}
+                                </span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="text-muted small">Total</span>
+                                    <span class="profile-order-total">${{ order.total_price | number:2 }}</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

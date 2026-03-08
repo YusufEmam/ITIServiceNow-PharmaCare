@@ -39,5 +39,9 @@ app.config(function ($routeProvider) {
 			templateUrl: "views/admin panel/medicinesManagement.html",
 			controller: "medicinesManagementController",
 		})
+		.when("/profile", {
+			templateUrl: "views/profile.html",
+			controller: "medicinesManagementController",
+		})
 		.otherwise({ redirectTo: "/" });
 });

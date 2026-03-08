@@ -7,3 +7,7 @@
 
 # Ignore TXT files
 *.txt
+
+# Ignore img files
+*.png
+*.jpg
